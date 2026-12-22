@@ -30,7 +30,7 @@ None.
   - [x] Geometry, units, filter, gaps, statistics, tiles, limits, terrain, time, GPX (src/core, 64 tests)
   - [x] Design tokens for dark, light and cabin
   - [x] App icon, splash screen, dark system bars
-  - [ ] Green build confirmed, emulator screenshot looked at
+  - [x] Green build confirmed (build 6), emulator screenshot looked at
 - [x] 2. Map proof (section D), online and offline
   - [x] Sources and licences verified (see DECISIONS.md)
   - [x] Proof page with globe, terrain, satellite, plane at 11,000 m, trail and curtain
