@@ -5,8 +5,27 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
+
+/** Counts OpenFreeMap's 50 MB for one download. Room for every running request is kept free, so the limit is never crossed. */
+private class VectorBudget(private var done: Long) {
+    private var running = 0
+    private var largest = 1_000_000L
+
+    @Synchronized
+    fun reserve(): Boolean {
+        if (done + (running + 1) * largest > TileDb.VECTOR_BYTES) return false
+        running++
+        return true
+    }
+
+    @Synchronized
+    fun used(bytes: Int) {
+        running--
+        done += bytes
+        largest = maxOf(largest, bytes.toLong())
+    }
+}
 
 /** Loads one part of a saved map. What is on the phone already is skipped, so it always continues where it stopped. */
 class Downloader(private val store: TileStore, private val network: (wifiOnly: Boolean) -> String?, private val waitMs: Long = 5000) {
@@ -48,12 +67,12 @@ class Downloader(private val store: TileStore, private val network: (wifiOnly: B
             if (!waitForNetwork(id, region.getBoolean("wifiOnly"))) return
             db.set(id, "status" to "downloading", "message" to "")
             report(id)
-            val vectorBytes = AtomicLong(db.vectorBytes(id, part))
+            val budget = VectorBudget(db.vectorBytes(id, part))
             while (!stop) {
                 val batch = db.missing(id, part, 400)
                 if (batch.isEmpty()) break
                 if (store.freeBytes() < KEEP_FREE) return fail(id, "The phone is almost full. Free some storage space and try again.")
-                val outcome = load(batch, vectorBytes)
+                val outcome = load(batch, budget)
                 db.refresh(id)
                 if (stop) break
                 if (outcome.full) {
@@ -84,7 +103,7 @@ class Downloader(private val store: TileStore, private val network: (wifiOnly: B
 
     private class Outcome(val failed: Int, val reason: String, val full: Boolean)
 
-    private fun load(batch: List<Tile>, vectorBytes: AtomicLong): Outcome {
+    private fun load(batch: List<Tile>, budget: VectorBudget): Outcome {
         val queue = ConcurrentLinkedQueue(batch)
         val failed = AtomicInteger()
         val done = AtomicInteger()
@@ -98,13 +117,14 @@ class Downloader(private val store: TileStore, private val network: (wifiOnly: B
                     // Several failures one after the other: the connection is gone. Stop instead of trying all tiles.
                     if (failed.get() >= 8) break
                     val t = queue.poll() ?: break
-                    if (t.source == "vector" && vectorBytes.get() >= TileDb.VECTOR_BYTES - 1_500_000) {
+                    if (t.source == "vector" && !budget.reserve()) {
                         full = true
                         continue
                     }
-                    when (val a = store.net.load(t, 5)) {
+                    val a = store.net.load(t, 5)
+                    if (t.source == "vector") budget.used((a as? TileNet.Answer.Tile)?.bytes?.size ?: 0)
+                    when (a) {
                         is TileNet.Answer.Tile -> try {
-                            if (t.source == "vector") vectorBytes.addAndGet(a.bytes.size.toLong())
                             store.save(t, a.bytes)
                         } catch (e: IOException) {
                             broken = e

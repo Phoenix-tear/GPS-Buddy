@@ -183,8 +183,7 @@ class MapsTest {
         assertEquals("part_done", status(id))
         assertEquals(2, db.region(id).getInt("parts"))
         val first = db.region(id).getLong("bytes")
-        // Four connections can each finish one more tile.
-        assertTrue("$first", first in 40_000_000..56_000_000)
+        assertTrue("$first", first in 40_000_000..50_000_000)
         d.run(id)
         assertEquals("ready", status(id))
         assertEquals(40, db.region(id).getInt("tilesDone"))
