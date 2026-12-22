@@ -21,6 +21,10 @@ class TileStore(
     private val silent = ConcurrentHashMap<Tile, Long>()
     private val savedSinceTrim = java.util.concurrent.atomic.AtomicInteger()
 
+    /** A Wi-Fi without internet lets every request wait until it fails. After a few failures the map stops asking for a while. */
+    private val failures = java.util.concurrent.atomic.AtomicInteger()
+    @Volatile private var quietUntil = Long.MIN_VALUE
+
     fun file(t: Tile) = File(folder, t.path)
 
     fun read(t: Tile): ByteArray? {
@@ -49,12 +53,23 @@ class TileStore(
 
     fun get(t: Tile, network: Boolean): ByteArray? {
         read(t)?.let { return it }
-        if (!network || (silent[t] ?: 0) > System.nanoTime()) return null
-        return when (val a = net.load(t, 1)) {
+        val now = System.nanoTime()
+        if (!network || now < quietUntil || (silent[t] ?: Long.MIN_VALUE) > now) return null
+        val a = net.load(t, 1, quick = true)
+        if (a !is TileNet.Answer.Failed) failures.set(0)
+        else if (failures.incrementAndGet() >= TileNet.PARALLEL) quietUntil = System.nanoTime() + QUIET_NS
+        return when (a) {
             is TileNet.Answer.Tile -> a.bytes.also { save(t, it) }
             TileNet.Answer.Missing -> null.also { silent[t] = System.nanoTime() + 3_600_000_000_000 }
             is TileNet.Answer.Failed -> null.also { silent[t] = System.nanoTime() + 5_000_000_000 }
         }
+    }
+
+    /** The phone has a new connection: ask again at once. */
+    fun online() {
+        failures.set(0)
+        quietUntil = Long.MIN_VALUE
+        silent.clear()
     }
 
     /** First under another name, then renamed. A crash can never leave half a tile. */
@@ -104,7 +119,21 @@ class TileStore(
         else if (r.getString("status") == "ready" || r.getString("status") == "downloading") {
             db.set(region, "status" to "failed", "message" to "${bad.size} map pieces are missing or damaged. Download them again.", "verified_at" to null)
         }
+        if (bad.isNotEmpty()) checkOthers(region)
         return bad.size
+    }
+
+    /** Saved maps share tiles. Another map that lost one is not ready any more either. */
+    private fun checkOthers(region: String) {
+        val all = db.regions()
+        for (i in 0 until all.length()) {
+            val id = all.getJSONObject(i).getString("id")
+            if (id == region || all.getJSONObject(i).getString("status") != "ready") continue
+            db.refresh(id)
+            val r = db.region(id)
+            val lost = r.getInt("tilesTotal") - r.getInt("tilesDone")
+            if (lost > 0) db.set(id, "status" to "failed", "message" to "$lost map pieces are missing or damaged. Download them again.", "verified_at" to null)
+        }
     }
 
     fun estimate(parts: org.json.JSONArray): JSONObject {
@@ -130,6 +159,7 @@ class TileStore(
 
     companion object {
         const val CACHE_LIMIT = 300_000_000L
+        private const val QUIET_NS = 30_000_000_000L
         private fun File.usable(): Long {
             mkdirs()
             return usableSpace

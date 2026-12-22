@@ -19,6 +19,8 @@ export interface StampInput {
   from: StampPlace | null;
   to: StampPlace | null;
   journey: string | null;
+  /** The values come from a demo, so the stamp has to say so. */
+  demo?: boolean;
 }
 export type StampKey = 'altitude' | 'speed' | 'place' | 'coordinates' | 'heading' | 'date' | 'route' | 'journey';
 export interface StampData {
@@ -33,8 +35,8 @@ export interface StampData {
   from: StampPlace | null;
   to: StampPlace | null;
   journey: string | null;
-  /** "2 min ago", when the position is older than 30 seconds. */
-  age: string | null;
+  /** "GPS 2 min ago" when the position is older than 30 seconds, or "DEMO". */
+  note: string | null;
 }
 export const FRESH_MS = 30_000;
 /** Older than this, a position says nothing about the photo. */
@@ -48,7 +50,7 @@ export function ageText(ms: number): string | null {
 export function stampData(i: StampInput, fields: readonly StampKey[], u: UnitSystem): StampData {
   const on = (k: StampKey) => fields.includes(k);
   const ms = i.point ? Math.abs(i.t - i.point.t) : Infinity;
-  const p = ms <= USELESS_MS ? i.point : null;
+  const p = usefulPoint(i);
   const uses = p !== null && (['altitude', 'speed', 'coordinates', 'heading', 'place'] as const).some(on);
   return {
     altitude: on('altitude') && p?.altMsl != null ? altitude(p.altMsl, u) : null,
@@ -62,9 +64,12 @@ export function stampData(i: StampInput, fields: readonly StampKey[], u: UnitSys
     from: on('route') && i.to ? i.from : null,
     to: on('route') ? i.to : null,
     journey: on('journey') ? i.journey : null,
-    age: uses ? ageText(ms) : null,
+    note: i.demo ? 'DEMO' : uses && ageText(ms) ? `GPS ${ageText(ms)}` : null,
   };
 }
+
+/** The position if it still says something about the photo. */
+export const usefulPoint = (i: StampInput) => (i.point && Math.abs(i.t - i.point.t) <= USELESS_MS ? i.point : null);
 
 /** The point nearest in time. Points are in order. */
 export function nearestPoint<T extends { t: number }>(points: readonly T[], t: number): T | null {

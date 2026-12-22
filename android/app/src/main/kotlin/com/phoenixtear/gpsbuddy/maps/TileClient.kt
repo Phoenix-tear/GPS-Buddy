@@ -1,5 +1,8 @@
 package com.phoenixtear.gpsbuddy.maps
 
+import android.os.Handler
+import android.os.Looper
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -11,7 +14,16 @@ import java.io.ByteArrayInputStream
  * Answers /tiles/{source}/{z}/{x}/{y} and /photos/{file} for the web app. This is faster than the plugin bridge,
  * which would have to turn every picture into text.
  */
-class TileClient(bridge: Bridge, private val store: TileStore, private val photo: (String) -> ByteArray?) : BridgeWebViewClient(bridge) {
+class TileClient(bridge: Bridge, private val store: TileStore, private val photo: (String) -> ByteArray?, private val gone: () -> Unit) : BridgeWebViewClient(bridge) {
+    /**
+     * Android can end the web view's own process when memory is short. Without this, it would end the whole app and the recording too.
+     * Only the screen is built again.
+     */
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        Handler(Looper.getMainLooper()).post(gone)
+        return true
+    }
+
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
         val path = request.url.path ?: return super.shouldInterceptRequest(view, request)
         if (request.url.host != "localhost") return super.shouldInterceptRequest(view, request)

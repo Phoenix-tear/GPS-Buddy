@@ -58,6 +58,15 @@ adb shell dumpsys power | grep -q "mWakefulness=Awake" && fail "the screen is st
 grows "screen off" 40
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 2
 
+# Android may take away the web view's own process. The recording must not notice.
+main=$(adb shell pidof $app | tr -d '\r')
+drawer=$(adb shell ps -A -o PID,NAME | grep -i "webview.*sandboxed" | awk '{print $1}' | tail -1)
+[ -n "$drawer" ] || fail "the process of the web view was not found"
+adb shell kill -9 "$drawer"; sleep 6
+[ "$(adb shell pidof $app | tr -d '\r')" = "$main" ] || fail "the app died together with its web view"
+grows "web view killed" 20
+shot recorder-new-screen
+
 tasks() { adb shell dumpsys activity recents | grep -c "Task{.*$app"; }
 adb shell input keyevent KEYCODE_HOME; sleep 2
 adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; shot recorder-recents

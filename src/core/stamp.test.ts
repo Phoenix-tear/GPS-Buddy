@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageText, nearestPoint, stampData, type StampInput, type StampKey } from './stamp';
+import { ageText, nearestPoint, stampData, usefulPoint, type StampInput, type StampKey } from './stamp';
 
 const ALL: StampKey[] = ['altitude', 'speed', 'place', 'coordinates', 'heading', 'date', 'route', 'journey'];
 const t = Date.UTC(2026, 0, 5, 20, 0);
@@ -13,19 +13,26 @@ describe('photo stamp', () => {
     expect(s.altitude).toEqual({ value: '35,000', unit: 'ft' });
     expect(s.time).toBe('01:30');
     expect(s.date).toContain('6 Jan');
-    expect(s.age).toBeNull();
+    expect(s.note).toBeNull();
   });
   it('says how old a position is', () => {
     expect(ageText(30_000)).toBeNull();
     expect(ageText(31_000)).toBe('1 min ago');
-    expect(stampData({ ...input, t: t + 119_000 }, ALL, 'metric').age).toBe('2 min ago');
+    expect(stampData({ ...input, t: t + 119_000 }, ALL, 'metric').note).toBe('GPS 2 min ago');
   });
   it('invents nothing without GPS or with a very old position', () => {
     for (const i of [{ ...input, point: null }, { ...input, t: t + 2 * 3_600_000 }]) {
       const s = stampData(i, ALL, 'metric');
-      expect([s.altitude, s.speed, s.heading, s.coordinates, s.place, s.age]).toEqual([null, null, null, null, null, null]);
+      expect([s.altitude, s.speed, s.heading, s.coordinates, s.place, s.note]).toEqual([null, null, null, null, null, null]);
       expect(s.to?.code).toBe('IXL');
     }
+  });
+  it('always says when the values come from a demo', () => {
+    expect(stampData({ ...input, demo: true }, ['date'], 'metric').note).toBe('DEMO');
+  });
+  it('does not give an old position to the photo file either', () => {
+    expect(usefulPoint(input)).toBe(input.point);
+    expect(usefulPoint({ ...input, t: t + 2 * 3_600_000 })).toBeNull();
   });
   it('leaves out what is switched off', () => {
     const s = stampData(input, ['speed'], 'metric');

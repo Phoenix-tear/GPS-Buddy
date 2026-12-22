@@ -4,14 +4,15 @@ import { recorder } from '../recorder';
 import { Group, Page, Row, Segmented, Switch } from '../ui/parts';
 import { backup } from './Journeys';
 import { NUMBER_LABELS } from './labels';
-import { failed, NUMBERS, settings, toast, ui, useSettings } from './store';
+import { failed, NUMBERS, restoreSettings, settings, toast, ui, useSettings } from './store';
 
 async function restore(): Promise<void> {
   try {
     const r = await recorder.importBackup();
     if ('cancelled' in r) return;
+    if (r.settings) restoreSettings(r.settings);
     ui.set({ changed: ui.get().changed + 1 });
-    toast(`${r.journeys} journeys and ${r.photos} photos restored.${r.skipped > 0 ? ` ${r.skipped} were already here.` : ''}`);
+    toast(`${r.journeys} journeys and ${r.photos} photos restored.${r.skipped > 0 ? ` ${r.skipped} were already here.` : ''}${r.photosFailed > 0 ? ` ${r.photosFailed} photos could not be saved. Check storage and permissions, then restore again.` : ''}`);
   } catch (e) {
     failed('restore', e);
   }
@@ -40,12 +41,15 @@ export function SettingsPage() {
       <Group title="Numbers on the map screen">
         {NUMBERS.map((n) => <Switch key={n} label={NUMBER_LABELS[n]} checked={s.numbers.includes(n)} onChange={(on) => settings.set({ numbers: NUMBERS.filter((x) => (x === n ? on : s.numbers.includes(x))) })} />)}
       </Group>
+      <Group title="Map">
+        <Switch label="Load the map from the internet" hint="Off: only saved maps and the world map, no mobile data is used" checked={s.mapOnline} onChange={(mapOnline) => settings.set({ mapOnline })} />
+      </Group>
       <Group title="Recording in the background">
         <Row icon="warn" title="Stop battery restrictions" hint="Some phones close apps to save power" onClick={() => void recorder.openBatterySettings().catch((e: unknown) => failed('battery settings', e))} />
         <Row icon="settings" title="Permissions of this app" onClick={() => void recorder.openAppSettings().catch((e: unknown) => failed('app settings', e))} />
       </Group>
       <Group title="Your data">
-        <Row icon="share" title="Back up everything" hint="Journeys and photos in one file" onClick={() => void backup()} />
+        <Row icon="share" title="Back up everything" hint="Journeys, photos and settings in one file. Saved maps can be downloaded again." onClick={() => void backup()} />
         <Row icon="download" title="Restore a backup" hint="Journeys that are already here stay as they are" onClick={() => void restore()} />
       </Group>
       <Group title="Help">

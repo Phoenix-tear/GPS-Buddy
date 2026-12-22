@@ -1,7 +1,6 @@
 package com.phoenixtear.gpsbuddy.record
 
 import android.content.Context
-import android.os.SystemClock
 import com.phoenixtear.gpsbuddy.R
 import java.text.NumberFormat
 import java.util.Locale
@@ -28,13 +27,12 @@ object NotificationText {
 
     private fun number(v: Double) = NumberFormat.getIntegerInstance(Locale.US).format(v.roundToLong())
 
-    fun make(context: Context, a: Engine.Active, lastFixAt: Long, satsSeen: Int): Pair<String, String> {
+    fun make(context: Context, a: Engine.Active, ageMs: Long?, satsSeen: Int): Pair<String, String> {
         val time = duration(System.currentTimeMillis() - a.startedAt)
         if (a.paused) return context.getString(R.string.paused) to time
         val last = a.last
-        val age = SystemClock.elapsedRealtime() - lastFixAt
-        if (last == null || lastFixAt == 0L) return context.getString(R.string.searching) to "$time · ${context.getString(R.string.satellites, satsSeen)}"
-        if (age > 15_000) return context.getString(R.string.no_gps_for, if (age < 60_000) "${age / 1000} s" else "${age / 60_000} min") to time
+        if (last == null || ageMs == null) return context.getString(R.string.searching) to "$time · ${context.getString(R.string.satellites, satsSeen)}"
+        if (ageMs > 15_000) return context.getString(R.string.no_gps_for, if (ageMs < 60_000) "${ageMs / 1000} s" else "${ageMs / 60_000} min") to time
         val u = units(context)
         val parts = listOfNotNull(last.fix.altMsl?.let { altitude(it, u) }, last.speed?.let { speed(it, u) })
         return parts.joinToString(" · ").ifEmpty { context.getString(R.string.recording) } to time

@@ -105,6 +105,12 @@ await runParts({
     await a.page.reload();
     await a.page.getByRole('dialog', { name: 'Unfinished journey found' }).waitFor();
     await a.shot('interrupted');
+    // The location permission was taken away in the meantime: the sheet explains it and does not get stuck.
+    await a.page.evaluate(() => { window.mockRecorder.permissions.location = 'denied'; window.mockRecorder.answer = 'denied'; });
+    await a.button('Continue').click();
+    await a.button('Open settings').waitFor();
+    await a.layout('refused after an interruption');
+    await a.page.evaluate(() => { window.mockRecorder.answer = 'granted'; });
     await a.button('Continue').click();
     await a.button('Pause').waitFor();
     await a.page.evaluate(() => (window.t0 = Date.now() - 480_000 + 40 * 3000 - 120_000));
@@ -128,8 +134,15 @@ await runParts({
     });
     await a.button("I'm a passenger").waitFor();
     await a.shot('glance');
+    // A tunnel: the speed is unknown, but the controls must not come back while driving.
+    await a.page.waitForFunction(() => window.live.get().position.kind === 'estimated', null, { timeout: 30_000 });
+    await a.page.waitForTimeout(1000);
+    assert.ok(await a.button("I'm a passenger").isVisible(), 'no controls in a tunnel');
     await a.button("I'm a passenger").click();
     await a.button('Pause').click();
+    await a.button('Resume').waitFor();
+    await a.page.waitForTimeout(800);
+    assert.deepEqual(await a.page.evaluate(() => { const l = window.live.get(); return [l.altitude, l.speed]; }), [null, null], 'no old numbers while paused');
     await a.done();
   },
 

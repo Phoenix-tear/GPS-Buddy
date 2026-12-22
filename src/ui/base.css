@@ -120,7 +120,7 @@ textarea.field { padding: 12px 16px; min-height: 96px; resize: vertical; }
 .panel { background: var(--glass); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow); padding: clamp(10px, 3.4vw, 14px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 560px; width: 100%; margin-inline: auto; }
 .mains { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 10px; text-align: left; width: 100%; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 12px 10px; border-top: 1px solid var(--line); padding-top: 12px; }
-.handle { display: flex; align-items: center; gap: 6px; width: 100%; }
+.handle { min-height: 44px; display: flex; align-items: center; gap: 6px; width: 100%; }
 .credit { font-size: 0.68rem; color: rgb(255 255 255 / 0.82); text-shadow: 0 1px 2px #000, 0 0 4px #000; align-self: flex-start; min-height: 24px; text-align: left; }
 .modes { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(3px, 1.4vw, 6px); }
 .modes button { min-height: 58px; border-radius: var(--r-m); display: grid; place-items: center; align-content: center; gap: 2px; font-size: 0.74rem; color: var(--muted); background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
@@ -248,3 +248,4 @@ input[type='range']::-webkit-slider-thumb { appearance: none; width: 24px; heigh
 }
 [data-theme='cabin'] .credit { color: #b56c43; }
 ::selection { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; }

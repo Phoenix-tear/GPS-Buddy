@@ -25,7 +25,7 @@ import java.util.TimeZone
 import java.util.UUID
 
 /** Where the photo was taken. Only what is really known. */
-data class PhotoFacts(val t: Long, val lat: Double?, val lon: Double?, val altM: Double?, val speedMps: Double?, val headingDeg: Double?, val fixAt: Long?)
+data class PhotoFacts(val t: Long, val lat: Double?, val lon: Double?, val altM: Double?, val speedMps: Double?, val headingDeg: Double?, val fixAt: Long?, val demo: Boolean = false)
 
 /** Saves each photo twice in the phone's gallery (stamped and clean) and remembers it with its journey. */
 class PhotoStore(private val context: Context, private val db: RecorderDb) {
@@ -33,7 +33,8 @@ class PhotoStore(private val context: Context, private val db: RecorderDb) {
 
     fun save(journeyId: String?, clean: ByteArray, stamped: ByteArray, facts: PhotoFacts, zone: TimeZone = TimeZone.getDefault()): JSONObject {
         val id = UUID.randomUUID().toString()
-        val name = "GPS-Buddy-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).apply { timeZone = zone }.format(Date(facts.t))
+        val taken = if (facts.demo) System.currentTimeMillis() else facts.t
+        val name = "GPS-Buddy-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).apply { timeZone = zone }.format(Date(taken))
         val stampedUri = toGallery("$name.jpg", withExif(stamped, facts, zone))
         val cleanUri = toGallery("$name-clean.jpg", withExif(clean, facts, zone))
         remember(id, journeyId, facts.t, cleanUri, stampedUri, facts, facts.fixAt?.let { facts.t - it }, stamped)
@@ -103,8 +104,11 @@ class PhotoStore(private val context: Context, private val db: RecorderDb) {
         try {
             file.writeBytes(jpeg)
             ExifInterface(file).apply {
-                val local = SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US).apply { timeZone = zone }.format(Date(f.t))
-                val offset = zone.getOffset(f.t) / 60_000
+                // A photo during a demo was really taken here and now, not where the demo is.
+                val taken = if (f.demo) System.currentTimeMillis() else f.t
+                if (f.demo) setAttribute(ExifInterface.TAG_IMAGE_DESCRIPTION, "GPS Buddy demo journey")
+                val local = SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US).apply { timeZone = zone }.format(Date(taken))
+                val offset = zone.getOffset(taken) / 60_000
                 val offsetText = String.format(Locale.US, "%s%02d:%02d", if (offset < 0) "-" else "+", Math.abs(offset) / 60, Math.abs(offset) % 60)
                 setAttribute(ExifInterface.TAG_DATETIME, local)
                 setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, local)
@@ -113,7 +117,7 @@ class PhotoStore(private val context: Context, private val db: RecorderDb) {
                 setAttribute(ExifInterface.TAG_OFFSET_TIME_ORIGINAL, offsetText)
                 setAttribute(ExifInterface.TAG_SOFTWARE, "GPS Buddy")
                 setAttribute(ExifInterface.TAG_ORIENTATION, "1")
-                if (f.lat != null && f.lon != null) {
+                if (!f.demo && f.lat != null && f.lon != null) {
                     setLatLong(f.lat, f.lon)
                     val fixed = Date(f.fixAt ?: f.t)
                     setAttribute(ExifInterface.TAG_GPS_DATESTAMP, utc("yyyy:MM:dd").format(fixed))

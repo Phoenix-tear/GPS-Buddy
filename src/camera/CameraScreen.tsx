@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { stampData, type StampInput } from '../core/stamp';
+import { stampData, usefulPoint, type StampInput } from '../core/stamp';
 import { recorder } from '../recorder';
 import { Button, IconButton, Segmented, Sheet, Switch, useBack } from '../ui/parts';
 import { session } from '../app/live';
@@ -41,8 +41,8 @@ export async function saveStamped(img: ImageBitmap, input: StampInput & { journe
   const clean = await base64(c);
   drawStamp(ctx, c.width, c.height, stampStyle, stampData(input, stampFields, units));
   const stamped = await base64(c);
-  const p = input.point;
-  const { photo } = await recorder.savePhoto({ journeyId: input.journeyId, t: input.t, clean, stamped, point: p && { lat: p.lat, lon: p.lon, altMsl: p.altMsl, speed: p.speed, heading: p.heading, t: p.t } });
+  const p = usefulPoint(input);
+  const { photo } = await recorder.savePhoto({ journeyId: input.journeyId, isDemo: !!input.demo, t: input.t, clean, stamped, point: p && { lat: p.lat, lon: p.lon, altMsl: p.altMsl, speed: p.speed, heading: p.heading, t: p.t } });
   return photo.src;
 }
 
@@ -161,7 +161,7 @@ export function CameraScreen() {
         {trouble && (
           <div className="camera-trouble">
             <h2>{trouble === 'denied' ? 'The camera is not allowed' : 'The camera does not open'}</h2>
-            <p>{trouble === 'denied' ? 'Open the settings, tap Permissions, then Camera, and allow it.' : 'Another app may be using it. You can use the phone’s own camera app. The stamp is added afterwards.'}</p>
+            <p>{trouble === 'denied' ? 'Open the settings, tap Permissions and allow the camera. Android 8 and 9 also need Storage, for saving into the gallery.' : 'Another app may be using it. You can use the phone’s own camera app. The stamp is added afterwards.'}</p>
             {trouble === 'denied' ? <Button kind="primary" onClick={() => void recorder.openAppSettings()}>Open settings</Button> : <Button kind="primary" icon="camera" disabled={busy} onClick={() => void phoneCamera()}>Use the phone&apos;s camera</Button>}
           </div>
         )}

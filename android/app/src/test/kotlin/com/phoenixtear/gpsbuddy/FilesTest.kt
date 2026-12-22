@@ -71,6 +71,26 @@ class FilesTest {
         assertThrows(IllegalArgumentException::class.java) { store.withExif(byteArrayOf(1, 2, 3, 4, 5), PhotoFacts(0, null, null, null, null, null, null), TimeZone.getTimeZone("UTC")) }
     }
 
+    @Test
+    fun aPhotoOfADemoHasNoFalsePlace() {
+        val store = PhotoStore(context, db("exif3.db"))
+        val exif = ExifInterface(ByteArrayInputStream(store.withExif(jpeg(), PhotoFacts(1_767_643_200_000, 32.0, 77.0, 10_000.0, 230.0, 12.0, 1_767_643_200_000, true), TimeZone.getTimeZone("UTC"))))
+        assertNull(exif.latLong)
+        assertNull(exif.getAttribute(ExifInterface.TAG_GPS_SPEED))
+        assertTrue(exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL)!! > "2026:01:06")
+    }
+
+    @Test
+    fun theBackupContainsTheSettings() {
+        val a = db("backup-s.db")
+        fill(a, "Only", 3)
+        val file = ByteArrayOutputStream()
+        Backup(a, PhotoStore(context, a)).write(file, true, """{"units":"aviation"}""")
+        val r = Backup(db("backup-t.db"), PhotoStore(context, a)).read(ByteArrayInputStream(file.toByteArray()), File(context.cacheDir, "in.zip"))
+        assertEquals("""{"units":"aviation"}""", r.settings)
+        assertEquals(0, r.photosFailed)
+    }
+
     /** Every column of every table except the running numbers. */
     private fun everything(db: RecorderDb): String {
         val out = JSONArray()

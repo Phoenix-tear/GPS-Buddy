@@ -45,6 +45,7 @@ class DownloadService : Service() {
             ServiceCompat.startForeground(this, NOTIFICATION, notification(null), if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0)
         } catch (e: Exception) {
             Engine.get(this).log.error("starting a download", e)
+            id?.let { downloader(this).pause(it) }
             id?.let { TileStore.get(this).db.set(it, "status" to "paused", "message" to "Android stopped the download. Open the app and continue.") }
             stopSelf()
             return START_NOT_STICKY
@@ -57,7 +58,7 @@ class DownloadService : Service() {
         worker.execute {
             try {
                 wakeLock.acquire(LONGEST_MS)
-                downloader(this).run(id)
+                downloader(this).runWanted(id)
             } catch (e: Exception) {
                 Engine.get(this).log.error("download", e)
             } finally {
@@ -73,7 +74,7 @@ class DownloadService : Service() {
 
     /** Android 15 allows six hours of downloads a day. */
     override fun onTimeout(startId: Int, fgsType: Int) {
-        downloader(this).current?.let { downloader(this).pause(it) }
+        downloader(this).pauseAll()
         stopSelf()
     }
 

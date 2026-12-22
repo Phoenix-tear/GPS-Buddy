@@ -7,6 +7,8 @@ import android.content.ClipData
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -61,6 +63,7 @@ import java.util.concurrent.Executors
         Permission(alias = "notifications", strings = ["android.permission.POST_NOTIFICATIONS"]),
         Permission(alias = "camera", strings = [Manifest.permission.CAMERA]),
         // Android 8 and 9 need this for saving into the gallery.
+        Permission(alias = "storage", strings = [Manifest.permission.WRITE_EXTERNAL_STORAGE]),
         Permission(alias = "cameraOld", strings = [Manifest.permission.CAMERA, Manifest.permission.WRITE_EXTERNAL_STORAGE]),
     ],
 )
@@ -82,16 +85,31 @@ class RecorderPlugin : Plugin(), Engine.Listener {
     @Volatile
     private var visible = true
 
+    private val onGps: () -> Unit = { gpsChanged() }
+    private val onNetwork = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) = tiles.online()
+    }
+
     override fun load() {
         engine = Engine.get(context)
+        engine.endDemo()
         engine.addListener(this)
         gpsThread = HandlerThread("gps-watch").apply { start() }
         RecorderService.createChannel(context)
-        RecorderService.status = ::gpsChanged
+        RecorderService.status = onGps
         tiles = TileStore.get(context)
         photos = PhotoStore(context, engine.db)
         DownloadService.downloader(context).addListener(onProgress)
-        bridge.webViewClient = TileClient(bridge, tiles, photos::picture)
+        bridge.webViewClient = TileClient(bridge, tiles, photos::picture, ::screenLost)
+        runCatching { connectivity().registerDefaultNetworkCallback(onNetwork) }
+    }
+
+    private fun connectivity() = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+
+    private fun screenLost() {
+        engine.log.add("Android ended the web view. The screen is built again")
+        // In the background nothing is needed: the next start of the app builds a new screen. The recorder keeps running.
+        if (visible) activity.recreate() else activity.finish()
     }
 
     override fun handleOnResume() {
@@ -108,7 +126,9 @@ class RecorderPlugin : Plugin(), Engine.Listener {
 
     override fun handleOnDestroy() {
         engine.removeListener(this)
-        RecorderService.status = null
+        // A new screen can exist already.
+        if (RecorderService.status === onGps) RecorderService.status = null
+        runCatching { connectivity().unregisterNetworkCallback(onNetwork) }
         DownloadService.downloader(context).removeListener(onProgress)
         watcher?.stop()
         gpsThread.quitSafely()
@@ -141,17 +161,19 @@ class RecorderPlugin : Plugin(), Engine.Listener {
         val s = RecorderService.current ?: watcher
         val now = SystemClock.elapsedRealtime()
         val lastFix = s?.lastFixAt ?: 0
-        val searching = s != null && (lastFix == 0L || now - lastFix > 15_000)
-        val at = engine.active?.takeIf { !it.isDemo }?.last?.fix ?: watchedFix
+        val searching = s?.running == true && (lastFix == 0L || now - lastFix > 15_000)
+        val stored = engine.active?.takeIf { !it.isDemo }?.last?.fix
+        val at = stored ?: watchedFix
+        val age = if (stored != null) engine.lastPointAgeMs() else watchedFix?.let { now - it.mono }
         return JSObject()
             .put("permission", locationState())
             .put("enabled", (s ?: GpsSource(context, Handler(gpsThread.looper), {}, {})).enabled)
             .put("searching", searching)
             .put("satsSeen", s?.satsSeen ?: 0)
             .put("satsUsed", s?.satsUsed ?: 0)
-            .put("searchingMs", if (searching) now - maxOf(lastFix, s?.searchingSince ?: now) else 0L)
+            .put("searchingMs", if (searching) now - maxOf(lastFix, s.searchingSince) else 0L)
             .put("pressure", s?.pressure ?: JSONObject.NULL)
-            .put("position", at?.let { JSObject().put("lat", it.lat).put("lon", it.lon).put("hAcc", it.hAcc ?: JSONObject.NULL) } ?: JSONObject.NULL)
+            .put("position", at?.let { JSObject().put("lat", it.lat).put("lon", it.lon).put("hAcc", it.hAcc ?: JSONObject.NULL).put("ageMs", age ?: 0L) } ?: JSONObject.NULL)
     }
 
     // Recording
@@ -238,11 +260,14 @@ class RecorderPlugin : Plugin(), Engine.Listener {
         else -> "denied"
     }
 
+    /** Android 8 and 9 ask for the camera and the gallery together. */
+    private fun alias(what: String) = if (what == "camera" && Build.VERSION.SDK_INT < 29) "cameraOld" else what
+
     private fun permission(alias: String): String = when {
         alias == "location" -> locationState()
         alias == "notifications" && Build.VERSION.SDK_INT < 33 -> "granted"
-        getPermissionState(alias) == PermissionState.GRANTED -> "granted"
-        getPermissionState(alias) == PermissionState.PROMPT -> "prompt"
+        getPermissionState(alias(alias)) == PermissionState.GRANTED -> "granted"
+        getPermissionState(alias(alias)) == PermissionState.PROMPT -> "prompt"
         else -> "denied"
     }
 
@@ -255,7 +280,7 @@ class RecorderPlugin : Plugin(), Engine.Listener {
     fun requestPermission(call: PluginCall) {
         val what = call.getString("what") ?: return call.reject("what is missing")
         if (permission(what) == "granted") return call.resolve(JSObject().put("result", "granted"))
-        requestPermissionForAlias(if (what == "camera" && Build.VERSION.SDK_INT < 29) "cameraOld" else what, call, "permissionAnswered")
+        requestPermissionForAlias(alias(what), call, "permissionAnswered")
     }
 
     @PermissionCallback
@@ -312,11 +337,13 @@ class RecorderPlugin : Plugin(), Engine.Listener {
     @PluginMethod
     fun downloadRegion(call: PluginCall) = run(call) {
         val id = id(call)
-        val other = DownloadService.downloader(context).current
-        if (other != id) {
-            tiles.db.set(id, "wifi_only" to (call.getBoolean("wifiOnly", true) == true), "status" to "waiting", "message" to if (other == null) "" else "Waiting for another download.")
-            DownloadService.start(context, id)
-        }
+        val downloader = DownloadService.downloader(context)
+        val now = downloader.current
+        tiles.db.set(
+            id, "wifi_only" to (call.getBoolean("wifiOnly", true) == true), "status" to if (now == id) "downloading" else "waiting",
+            "message" to if (now == null || now == id) "" else "Waiting for another download.",
+        )
+        if (downloader.want(id)) DownloadService.start(context, id)
         region(id)
     }
 
@@ -344,11 +371,11 @@ class RecorderPlugin : Plugin(), Engine.Listener {
 
     @PluginMethod
     fun listRegions(call: PluginCall) = run(call) {
-        val running = DownloadService.downloader(context).current
+        val downloader = DownloadService.downloader(context)
         val regions = tiles.db.regions()
         // The process was closed during a download. It continues when the user wants.
         for (i in 0 until regions.length()) regions.getJSONObject(i).let { r ->
-            if (running == null && r.getString("status") in setOf("downloading", "waiting")) {
+            if (!downloader.isWanted(r.getString("id")) && r.getString("status") in setOf("downloading", "waiting")) {
                 tiles.db.set(r.getString("id"), "status" to "paused", "message" to "")
                 r.put("status", "paused").put("message", "")
             }
@@ -372,7 +399,7 @@ class RecorderPlugin : Plugin(), Engine.Listener {
         val p = call.data.optJSONObject("point")
         fun real(k: String) = if (p == null || p.isNull(k)) null else p.getDouble(k)
         val t = call.data.getLong("t")
-        val facts = PhotoFacts(t, real("lat"), real("lon"), real("altMsl"), real("speed"), real("heading"), if (p == null || p.isNull("t")) null else p.getLong("t"))
+        val facts = PhotoFacts(t, real("lat"), real("lon"), real("altMsl"), real("speed"), real("heading"), if (p == null || p.isNull("t")) null else p.getLong("t"), call.getBoolean("isDemo", false) == true)
         val journeyId = if (call.data.isNull("journeyId")) null else call.data.getString("journeyId")
         JSObject().put("photo", photos.save(journeyId, picture(call, "clean"), picture(call, "stamped"), facts))
     }
@@ -403,12 +430,21 @@ class RecorderPlugin : Plugin(), Engine.Listener {
     fun exportBackup(call: PluginCall) = run(call, files) {
         val day = SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date())
         val file = Shared.file(context, "GPS-Buddy-backup-$day.zip")
-        file.outputStream().use { Backup(engine.db, photos).write(it, call.getBoolean("photos", true) == true) }
+        file.outputStream().use { Backup(engine.db, photos).write(it, call.getBoolean("photos", true) == true, call.getString("settings")) }
         Shared.json(context, file).put("inDownloads", Shared.toDownloads(context, file, "application/zip"))
     }
 
     @PluginMethod
-    fun importBackup(call: PluginCall) = open(call, Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), "backupChosen", "No file app was found on this phone.")
+    fun importBackup(call: PluginCall) {
+        // Android 8 and 9 need the permission for putting photos into the gallery. Journeys are restored without it as well.
+        if (Build.VERSION.SDK_INT < 29 && getPermissionState("storage") != PermissionState.GRANTED) requestPermissionForAlias("storage", call, "storageAnswered")
+        else chooseBackup(call)
+    }
+
+    @PermissionCallback
+    fun storageAnswered(call: PluginCall) = chooseBackup(call)
+
+    private fun chooseBackup(call: PluginCall) = open(call, Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), "backupChosen", "No file app was found on this phone.")
 
     @ActivityCallback
     fun backupChosen(call: PluginCall?, result: ActivityResult) {

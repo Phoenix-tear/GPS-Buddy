@@ -108,7 +108,7 @@ class VectorTest {
         for (s in 0L..170L step 2) m.add(p(s, 30.0, 0.0))
         assertEquals(2000L, m.currentMs)
         for (s in 172L..200L step 2) m.add(p(s, 30.0, 0.0))
-        assertEquals(10_000L, m.currentMs)
+        assertEquals(5000L, m.currentMs)
         assertTrue(m.add(p(210, 30.0001, 5.0)))
         assertEquals(2000L, m.currentMs)
         assertEquals(5000L, MotionInterval("ship").currentMs)

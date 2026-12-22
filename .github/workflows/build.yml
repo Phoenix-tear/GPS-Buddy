@@ -156,6 +156,8 @@ jobs:
     needs: android
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -170,7 +172,7 @@ jobs:
       - name: Python library for reading photos
         run: python3 -m pip install --quiet --break-system-packages pillow==13.0.0
       - name: Emulator tests
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@e93c997dcab69054e999e3924af3d21c4a736e13 # v2.9.0
         with:
           api-level: 35
           target: google_apis

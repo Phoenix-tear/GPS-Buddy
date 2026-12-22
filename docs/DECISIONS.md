@@ -31,3 +31,11 @@ One line each: decision, then reason.
 - The phone's own camera app is offered when the camera does not open, but not when the camera permission is refused: Android then refuses both.
 - Backups are ZIP files with one JSON file for each journey and the photos: large collections do not have to fit into memory. A copy goes to Downloads, so it survives removing the app.
 - Shared pictures hide everything within 1.5 km of the start and end, unless these are airports of a flight.
+- Findings of the separate review (2026-12-23) are fixed, see `docs/REVIEW-1.md`.
+- When Android ends the web view to save memory, only the screen is built again. The recorder keeps running.
+- Photos taken during a demo say DEMO on the stamp and have no place in the file.
+- "Not found" from a map server is only believed for single tiles, and only while the tile of the whole world still loads.
+- After four failed map requests in a row the map on the screen stops asking for 30 seconds, or until the phone has a new connection.
+- The backup contains journeys, photos and settings. Saved maps are left out because of their size: they can be downloaded again.
+- While standing still, a position every 5 seconds is kept instead of 10: one lost position must not look like a GPS gap.
+- The database has a column for the seat side, but no screen asks for it: the spec lists it only as a field.

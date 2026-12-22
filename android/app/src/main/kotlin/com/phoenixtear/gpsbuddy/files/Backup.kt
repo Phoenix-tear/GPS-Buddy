@@ -18,15 +18,16 @@ import java.util.zip.ZipOutputStream
  * Journeys are handled one after the other, so a large collection does not have to fit into memory.
  */
 class Backup(private val db: RecorderDb, private val photos: PhotoStore) {
-    data class Result(var journeys: Int = 0, var points: Int = 0, var photos: Int = 0, var skipped: Int = 0) {
-        fun json(): JSONObject = JSONObject().put("journeys", journeys).put("points", points).put("photos", photos).put("skipped", skipped)
+    data class Result(var journeys: Int = 0, var points: Int = 0, var photos: Int = 0, var skipped: Int = 0, var photosFailed: Int = 0, var settings: String? = null) {
+        fun json(): JSONObject = JSONObject().put("journeys", journeys).put("points", points).put("photos", photos).put("skipped", skipped).put("photosFailed", photosFailed).put("settings", settings ?: JSONObject.NULL)
     }
 
-    fun write(out: OutputStream, withPhotos: Boolean): Result {
+    fun write(out: OutputStream, withPhotos: Boolean, settings: String? = null): Result {
         val result = Result()
         val sql = db.readableDatabase
         ZipOutputStream(out.buffered()).use { zip ->
             zip.entry("manifest.json", JSONObject().put("format", FORMAT).put("version", 1).put("database", RecorderDb.VERSION).put("madeAt", System.currentTimeMillis()).toString().toByteArray())
+            if (settings != null) zip.entry("settings.json", settings.toByteArray())
             val ids = sql.rawQuery("SELECT id FROM journey WHERE status = 'finished' AND deleted_at IS NULL ORDER BY started_at_utc", null).use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } }
             for (id in ids) {
                 val journey = sql.rawQuery("SELECT * FROM journey WHERE id = ?", arrayOf(id)).use { c -> c.moveToFirst(); record(c) }
@@ -79,6 +80,7 @@ class Backup(private val db: RecorderDb, private val photos: PhotoStore) {
                 restore(it, JSONObject(it.text(e.name)!!), result)
             }
             it.text("photos.json")?.let { text -> restorePhotos(it, JSONArray(text), null, result) }
+            result.settings = it.text("settings.json")
             return result
         }
     }
@@ -91,6 +93,8 @@ class Backup(private val db: RecorderDb, private val photos: PhotoStore) {
         val here = sql.rawQuery("SELECT deleted_at FROM journey WHERE id = ?", arrayOf(id)).use { c -> if (c.moveToFirst()) (if (c.isNull(0)) HERE else DELETED) else MISSING }
         if (here == HERE) {
             result.skipped++
+            // Photos that could not be saved the first time get another chance.
+            restorePhotos(zip, o.getJSONArray("photos"), id, result)
             return
         }
         val points = o.getJSONObject("points")
@@ -121,8 +125,13 @@ class Backup(private val db: RecorderDb, private val photos: PhotoStore) {
                 continue
             }
             val stamped = zip.bytes("photos/$id.jpg") ?: continue
-            photos.restore(p, journeyId, zip.bytes("photos/$id-clean.jpg"), stamped)
-            result.photos++
+            try {
+                photos.restore(p, journeyId, zip.bytes("photos/$id-clean.jpg"), stamped)
+                result.photos++
+            } catch (_: Exception) {
+                // One photo must not stop the journeys that come after it. The user is told the number.
+                result.photosFailed++
+            }
         }
     }
 

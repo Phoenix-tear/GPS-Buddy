@@ -98,9 +98,10 @@ export class MockRecorder implements Recorder {
   }
   private state(): RecorderState {
     const j = this.open;
-    if (!j) return { status: 'idle', journey: null, lastPointId: null };
+    if (!j) return { status: 'idle', journey: null, lastPointId: null, lastPointAgeMs: null };
     const status = j.status === 'paused' ? 'paused' : this.active ? 'recording' : 'interrupted';
-    return { status, journey: copy(j), lastPointId: this.data.points[j.id]?.at(-1)?.[0] ?? null };
+    const last = this.data.points[j.id]?.at(-1);
+    return { status, journey: copy(j), lastPointId: last?.[0] ?? null, lastPointAgeMs: last && !j.isDemo ? Math.max(0, Date.now() - last[1]) : null };
   }
   private changed(): RecorderState {
     this.dirty = true;
@@ -434,15 +435,15 @@ export class MockRecorder implements Recorder {
   async systemCamera(): Promise<{ jpeg: string | null }> {
     return { jpeg: null };
   }
-  async exportBackup(): Promise<{ uri: string; name: string; bytes: number }> {
+  async exportBackup({ settings }: { settings: string }): Promise<{ uri: string; name: string; bytes: number }> {
     const { regions: _regions, ...rest } = this.data;
-    return this.file('gps-buddy-backup.json', new Blob([JSON.stringify(rest)], { type: 'application/json' }));
+    return this.file('gps-buddy-backup.json', new Blob([JSON.stringify({ ...rest, settings })], { type: 'application/json' }));
   }
   async importBackup(): Promise<BackupResult | { cancelled: true }> {
     if (!this.backupToImport) return { cancelled: true };
     const d = JSON.parse(await this.backupToImport.text()) as Data;
     if (d.version !== 1 || !Array.isArray(d.journeys)) throw new Error('This is not a GPS Buddy backup.');
-    const result: BackupResult = { journeys: 0, points: 0, photos: 0, skipped: 0 };
+    const result: BackupResult = { journeys: 0, points: 0, photos: 0, skipped: 0, photosFailed: 0, settings: (d as { settings?: string }).settings ?? null };
     for (const j of d.journeys) {
       if (this.data.journeys.some((x) => x.id === j.id)) {
         result.skipped++;

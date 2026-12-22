@@ -119,6 +119,8 @@ export interface RecorderState {
   status: 'idle' | 'recording' | 'paused' | 'interrupted';
   journey: Journey | null;
   lastPointId: number | null;
+  /** From the monotonic clock. Null without a recorded position, and for demos. */
+  lastPointAgeMs: number | null;
 }
 
 export type Permission = 'granted' | 'denied' | 'prompt';
@@ -133,7 +135,7 @@ export interface GpsStatus {
   searchingMs: number;
   pressure: number | null;
   /** Where the phone is, also when nothing is recorded. */
-  position: (LatLon & { hAcc: number | null }) | null;
+  position: (LatLon & { hAcc: number | null; ageMs: number }) | null;
 }
 
 /** Tiles of one source and zoom: x and y one after the other. */
@@ -202,6 +204,8 @@ export interface PhotoInput {
   clean: string;
   stamped: string;
   point: Pick<Point, 'lat' | 'lon' | 'altMsl' | 'speed' | 'heading' | 't'> | null;
+  /** The position of a demo is not written into the photo file. */
+  isDemo: boolean;
 }
 
 export interface BackupResult {
@@ -210,6 +214,9 @@ export interface BackupResult {
   photos: number;
   /** Journeys that were on the phone already. They are not changed. */
   skipped: number;
+  /** Photos that could not be saved, for example because the phone is full. Restoring again tries them again. */
+  photosFailed: number;
+  settings: string | null;
 }
 
 export interface SavedFile {
@@ -268,7 +275,7 @@ export interface Recorder {
   savePhoto(o: PhotoInput): Promise<{ photo: Photo }>;
   /** The phone's own camera app. Null when the user went back. */
   systemCamera(): Promise<{ jpeg: string | null }>;
-  exportBackup(o: { photos: boolean }): Promise<SavedFile>;
+  exportBackup(o: { photos: boolean; settings: string }): Promise<SavedFile>;
   importBackup(): Promise<BackupResult | { cancelled: true }>;
   saveText(o: { name: string; text: string }): Promise<SavedFile>;
   saveImage(o: { name: string; base64: string }): Promise<SavedFile>;

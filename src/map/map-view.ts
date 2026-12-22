@@ -79,7 +79,8 @@ export class MapView {
     this.scene.beforeDraw = null;
     this.watchGestures();
     document.addEventListener('visibilitychange', () => this.setHidden(this.covered));
-    window.addEventListener('online', () => this.reloadTiles());
+    // A moment later, so the recorder has noticed the new connection too.
+    window.addEventListener('online', () => window.setTimeout(() => this.reloadTiles(), 1500));
   }
 
   /** After the internet came back or was switched off, so that no old cut-outs stay. */

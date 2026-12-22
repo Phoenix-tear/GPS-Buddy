@@ -14,7 +14,7 @@ import { failed, settings, toast, ui, useSettings, useStore } from './store';
 export async function backup(): Promise<void> {
   try {
     toast('Making the backup. This can take a minute.');
-    const file = await recorder.exportBackup({ photos: true });
+    const file = await recorder.exportBackup({ photos: true, settings: JSON.stringify(settings.get()) });
     const { journeys } = await recorder.listJourneys({ includeDemo: false });
     settings.set({ backupAt: journeys.length });
     await recorder.shareFile({ uri: file.uri, title: file.name });

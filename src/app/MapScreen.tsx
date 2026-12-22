@@ -68,18 +68,28 @@ export function MapScreen({ active }: { active: boolean }) {
   );
 }
 
+let searchTimer = 0;
+/** GPS costs battery, so it does not stay on after the position was shown. A running journey has its own GPS. */
+function endSearch(afterMs: number): void {
+  window.clearTimeout(searchTimer);
+  searchTimer = window.setTimeout(() => void recorder.watchGps({ on: false }).then((gps) => live.set({ gps }), () => {}), afterMs);
+}
 async function whereAmI(): Promise<void> {
   try {
     if ((await recorder.requestPermission({ what: 'location' })).result !== 'granted') return ui.set({ toast: { text: 'Location is not allowed.', action: { label: 'Settings', run: () => void recorder.openAppSettings() } } });
     const now = await recorder.watchGps({ on: true });
     const at = now.position ?? live.get().gps?.position;
-    if (at) mapView.flyTo(at, 12);
-    else {
+    if (at && at.ageMs < 60_000) {
+      mapView.flyTo(at, 12);
+      endSearch(10_000);
+    } else {
+      endSearch(300_000);
       ui.set({ toast: { text: 'Searching for your position. This can take a minute.' } });
       const stop = live.subscribe(() => {
         const p = live.get().gps?.position;
-        if (!p) return;
+        if (!p || p.ageMs > 60_000) return;
         stop();
+        endSearch(10_000);
         ui.set({ toast: null });
         if (live.get().status === 'idle' && ui.get().tab === 'map') mapView.flyTo(p, 12);
       });
@@ -289,13 +299,24 @@ function LivePanel() {
 
 function Interrupted() {
   const j = useStore(live, (l) => l.journey);
+  const [refused, setRefused] = useState(false);
+  const go = async () => {
+    try {
+      const { result } = await recorder.requestPermission({ what: 'location' });
+      setRefused(result !== 'granted');
+      if (result === 'granted') await session.resume();
+    } catch (e) {
+      failed('resume', e);
+    }
+  };
   if (!j) return null;
   return (
     <Sheet title="Unfinished journey found">
       <p>Your {MODE_INFO[j.mode].label.toLowerCase()} journey{j.destination ? ` to ${j.destination.name}` : ''} was interrupted. Everything recorded so far is safe: {distanceText(j.stats.distanceM, settings.get().units).value} {distanceText(j.stats.distanceM, settings.get().units).unit}.</p>
+      {refused && <p>To continue, allow the location in the settings: Permissions, then Location. <button type="button" className="link" onClick={() => void recorder.openAppSettings()}>Open settings</button></p>}
       <div className="buttons">
         <Button onClick={() => session.stop().catch((e: unknown) => failed('stop', e))}>Finish and save</Button>
-        <Button kind="primary" onClick={() => session.resume().catch((e: unknown) => failed('resume', e))}>Continue</Button>
+        <Button kind="primary" onClick={() => void go()}>Continue</Button>
       </div>
     </Sheet>
   );
@@ -321,11 +342,15 @@ const GLANCE_MPS = 10 / 3.6;
 
 /** For a driver or rider: only the most important number, no controls. */
 function Glance() {
-  const { journey, speed: v, demo } = useStore(live, (l) => l);
+  const { journey, speed: v, demo, status } = useStore(live, (l) => l);
+  // In a tunnel the speed is unknown. The controls stay away until the vehicle is known to stand.
+  const [fast, setFast] = useState(false);
+  const next = status === 'recording' && (v === null ? fast : v > GLANCE_MPS);
+  if (next !== fast) setFast(next);
   const u = useSettings((s) => s.units);
   const [passenger, setPassenger] = useState<string | null>(null);
   const j = journey;
-  const moving = (j?.mode === 'car' || j?.mode === 'bike') && !demo && (v ?? 0) > GLANCE_MPS;
+  const moving = (j?.mode === 'car' || j?.mode === 'bike') && !demo && fast;
   if (!j || !moving || passenger === j.id) return null;
   const s = speed(v, u);
   return (

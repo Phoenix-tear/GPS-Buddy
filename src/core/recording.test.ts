@@ -106,6 +106,18 @@ describe('gaps', () => {
     if (end.kind !== 'estimated') throw new Error(end.kind);
     expect(distance(end.at, { lat: 22, lon: 71 })).toBeLessThan(1);
   });
+  it('does not jump to the planned line when the plane flies beside it', () => {
+    const beside = destination(last, 0, 40_000);
+    const route = greatCircleLine([{ lat: 20, lon: 69 }, { lat: 20, lon: 80 }], 20_000);
+    const at = (ms: number) => {
+      const p = positionDuringGap({ ...last, ...beside }, ms, route);
+      if (p.kind !== 'estimated') throw new Error(p.kind);
+      return p.at;
+    };
+    expect(distance(beside, at(16_000))).toBeLessThan(4000);
+    expect(distance(at(16_000), at(17_000))).toBeLessThan(260);
+    expect(Math.abs(at(40 * 60_000).lat - 20)).toBeLessThan(0.1);
+  });
   it('gives up after 45 minutes', () => expect(gapLabel(positionDuringGap(last, 46 * 60_000, null))).toBe('Last known position - no GPS for 46 min'));
   it('stays in place when the vehicle was standing', () => {
     const p = positionDuringGap({ ...last, speed: 0.3 }, 60_000, null);

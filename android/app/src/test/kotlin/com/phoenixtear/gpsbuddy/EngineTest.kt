@@ -171,6 +171,31 @@ class EngineTest {
     }
 
     @Test
+    fun aDemoEndsWithItsScreenButARealJourneyDoesNot() {
+        val e = engine()
+        e.start(options(demo = true))
+        e.fly(5)
+        e.endDemo()
+        assertEquals("idle", e.state().getString("status"))
+        e.start(options())
+        e.fly(5)
+        e.endDemo()
+        assertEquals("recording", e.state().getString("status"))
+    }
+
+    @Test
+    fun theAgeOfAPositionIgnoresTheWallClock() {
+        val e = engine()
+        e.start(options())
+        assertNull(e.lastPointAgeMs())
+        e.fly(3)
+        val before = e.lastPointAgeMs()!!
+        clock.up += 40_000
+        clock.now += 9_000_000
+        assertEquals(before + 40_000, e.lastPointAgeMs())
+    }
+
+    @Test
     fun stopWithoutAnyPointKeepsAnEmptyJourney() {
         val e = engine()
         val id = e.start(options()).id

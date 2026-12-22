@@ -1,5 +1,5 @@
 // What to show while there is no GPS. Estimates are only drawn. They are never stored.
-import { destination, lineLength, pointAlong, progressOnLine, type LatLon } from './geo';
+import { bearing, destination, distance, lineLength, pointAlong, progressOnLine, type LatLon } from './geo';
 import type { Point } from './model';
 
 export const GAP = { startMs: 15_000, stopMs: 45 * 60_000, onRouteM: 60_000, minSpeedMps: 1 } as const;
@@ -20,7 +20,14 @@ export function positionDuringGap(last: Point, ageMs: number, route: readonly La
     const { alongM, offM } = progressOnLine(route, last);
     if (offM < GAP.onRouteM && lineLength(route) - alongM > 1000) {
       const at = pointAlong(route, alongM + travelled);
-      if (at) return { kind: 'estimated', ageMs, at: { lat: at.lat, lon: at.lon }, heading: at.heading };
+      if (at) {
+        // Planes rarely fly exactly on the planned line. The distance to it gets smaller on the way instead of jumping.
+        const foot = pointAlong(route, alongM);
+        const aside = foot ? distance(foot, last) : 0;
+        const rest = aside * Math.max(0, 1 - travelled / (aside * 10 + 1));
+        const shown = foot && rest > 1 ? destination(at, bearing(foot, last), rest) : at;
+        return { kind: 'estimated', ageMs, at: { lat: shown.lat, lon: shown.lon }, heading: at.heading };
+      }
     }
   }
   if (last.heading === null) return { kind: 'estimated', ageMs, at: { lat: last.lat, lon: last.lon }, heading: null };

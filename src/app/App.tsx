@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CameraScreen } from '../camera/CameraScreen';
 import { mapView } from '../map/map-view';
+import { tileState } from '../map/protocol';
 import { recorder } from '../recorder';
 import { Icon, type IconName } from '../ui/icons';
 import { goBack } from '../ui/parts';
@@ -59,6 +60,7 @@ export function App() {
   const choice = useSettings((s) => s.theme);
   const battery = useSettings((s) => s.battery);
   const units = useSettings((s) => s.units);
+  const online = useSettings((s) => s.mapOnline);
   const awake = useSettings((s) => s.keepScreenOn);
   const recording = useStore(live, (l) => l.status === 'recording');
   const dark = useDark();
@@ -70,6 +72,10 @@ export function App() {
     else mapView.setOptions({ theme, battery });
     startOnce();
   }, [theme, battery]);
+  useEffect(() => {
+    tileState.network = online;
+    mapView.reloadTiles();
+  }, [online]);
   useEffect(() => void recorder.setUnits({ units }).catch(() => {}), [units]);
   // A cabin at night is very dark, so the phone's own light is turned down too.
   useEffect(() => void recorder.setBrightness({ value: theme === 'cabin' ? 0.04 : -1 }).catch(() => {}), [theme]);

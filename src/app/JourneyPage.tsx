@@ -16,6 +16,7 @@ import { ModePicker } from './ModePicker';
 import { removeJourney } from './Journeys';
 import { MODE_INFO } from './labels';
 import { ShareCard } from './ShareCard';
+import { ageText } from '../core/stamp';
 import { failed, settings, toast, ui, useSettings } from './store';
 
 type Data = { journey: Journey; events: JourneyEvent[]; photos: Photo[]; points: StoredPoint[] };
@@ -194,7 +195,7 @@ function Details({ journey: j, events, photos, points, world, reload }: Data & {
       )}
       {edit && <Edit j={j} onClose={() => setEdit(false)} onSaved={() => { setEdit(false); ui.set({ changed: ui.get().changed + 1 }); void reload(); }} />}
       {share && <ShareCard j={j} points={points as Point[]} onClose={() => setShare(false)} />}
-      {photo && <PhotoView p={photo} zone={j.startZone} onClose={() => setPhoto(null)} />}
+      {photo && <PhotoView p={photo} zone={j.startZone} demo={j.isDemo} onClose={() => setPhoto(null)} />}
     </main>
   );
 }
@@ -225,15 +226,16 @@ function Edit({ j, onClose, onSaved }: { j: Journey; onClose: () => void; onSave
   );
 }
 
-function PhotoView({ p, zone, onClose }: { p: Photo; zone: string; onClose: () => void }) {
+function PhotoView({ p, zone, demo, onClose }: { p: Photo; zone: string; demo: boolean; onClose: () => void }) {
   const u = useSettings((s) => s.units);
-  const facts = [localTime(p.t, zone), p.altMsl === null ? '' : `${altitude(p.altMsl, u).value} ${altitude(p.altMsl, u).unit}`, p.lat === null ? '' : coordinates(p.lat, p.lon!)].filter(Boolean);
+  const facts = [localTime(p.t, zone), p.altMsl === null ? '' : `${altitude(p.altMsl, u).value} ${altitude(p.altMsl, u).unit}`, p.lat === null ? '' : coordinates(p.lat, p.lon!), p.fixAgeMs !== null && ageText(p.fixAgeMs) ? `GPS ${ageText(p.fixAgeMs)}` : ''].filter(Boolean);
   const [which, setWhich] = useState<'stamped' | 'clean'>('stamped');
   return (
     <Sheet title="Photo" onClose={onClose}>
       <img className="big-photo" src={which === 'clean' && p.cleanSrc ? p.cleanSrc : p.src} alt="" />
       {p.cleanSrc && <Segmented label="Version" value={which} onChange={setWhich} options={[{ value: 'stamped', label: 'With stamp' }, { value: 'clean', label: 'Without' }]} />}
       <p>{facts.join(' · ')}</p>
+      {p.lat !== null && !demo && <p>The photo file contains the exact place. Many messengers remove it, email does not.</p>}
       <Button icon="share" wide onClick={() => recorder.shareFile({ uri: which === 'clean' ? p.cleanUri : p.stampedUri, title: 'Photo' }).catch((e: unknown) => failed('share', e))}>Share</Button>
     </Sheet>
   );

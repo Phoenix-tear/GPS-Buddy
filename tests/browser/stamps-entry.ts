@@ -29,6 +29,13 @@ Object.assign(window, { drawAll() {
     drawStamp(c.getContext('2d')!, w, h, style, stampData(i, ALL, kind === 'night' ? 'aviation' : 'metric'));
     document.body.append(c);
   }
+  for (const style of ['minimal', 'cockpit', 'boarding'] as const) {
+    const c = Object.assign(document.createElement('canvas'), { width: 1600, height: 1200 });
+    c.style.cssText = 'width:410px;margin:4px';
+    photo(c, 'clouds');
+    drawStamp(c.getContext('2d')!, 1600, 1200, style, stampData({ ...input, demo: true }, ALL, 'metric'));
+    document.body.append(c);
+  }
   // Without GPS only the time and the route are left.
   for (const style of ['minimal', 'cockpit', 'boarding'] as const) {
     const c = Object.assign(document.createElement('canvas'), { width: 1600, height: 1200 });

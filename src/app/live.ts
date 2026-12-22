@@ -13,6 +13,7 @@ import { mapView } from '../map/map-view';
 import { tileState } from '../map/protocol';
 import { recorder } from '../recorder';
 import { fromRow, type GpsStatus, type Journey, type Place, type RecorderState, type StartOptions, type StoredPoint } from '../recorder/types';
+import { MODE_INFO } from './labels';
 import { DemoPlayer, type DemoSpeed } from './demo';
 import { failed, noteError, settings, Store, toast, ui } from './store';
 
@@ -60,6 +61,7 @@ class LiveSession {
   private queued: StoredPoint[] = [];
   private lastAt = 0;
   private lastAge = 0;
+  private gpsAt = 0;
   private route: LatLon[] | null = null;
   private world: World | null = null;
   private demo: DemoPlayer | null = null;
@@ -77,7 +79,10 @@ class LiveSession {
       heard = true;
       void this.onState(s);
     });
-    await recorder.addListener('gpsStatus', (gps) => live.set({ gps }));
+    await recorder.addListener('gpsStatus', (gps) => {
+      this.gpsAt = performance.now();
+      live.set({ gps });
+    });
     await recorder.addListener('error', ({ code, message }) => {
       noteError(code, message);
       toast(message);
@@ -125,9 +130,11 @@ class LiveSession {
       const points = await readPoints({ id: j.id, afterId: this.lastId, ...(first && { maxPoints: 8000 }) });
       if (j.id !== this.id) return;
       for (const p of points) this.accept(p, true);
+      if (!this.demo) {
+        this.lastAge = (await recorder.getState()).lastPointAgeMs ?? 0;
+        this.lastAt = performance.now();
+      }
       for (const p of this.queued.splice(0)) this.accept(p, true);
-      const last = this.recent.at(-1);
-      this.lastAge = last && !this.demo ? Math.max(0, Date.now() - last.t) : 0;
       if (this.visible && (first || points.length > 3)) this.drawAll();
     };
     this.loading = (this.loading ?? Promise.resolve()).then(work).catch((e: unknown) => noteError('loading points', e));
@@ -215,7 +222,8 @@ class LiveSession {
     const recording = status === 'recording';
     const position = p && recording ? positionDuringGap(p, age, this.route) : ({ kind: 'live' } as Position);
     const at = position.kind === 'estimated' ? position.at : p;
-    const real = position.kind === 'live' ? p : null;
+    // While paused nothing is measured, so no old number stays on the screen as if it was new.
+    const real = recording && position.kind === 'live' ? p : null;
     const clock = this.demo ? j.startedAt + (this.demo.mono - 1_000_000) : Date.now();
     const left = at && j.destination ? distanceLeft(at, j.destination, this.route) : null;
     const seconds = left === null ? null : secondsLeft(left, this.recent.slice(-30).map((r) => r.speed), j.mode === 'plane');
@@ -295,13 +303,15 @@ class LiveSession {
     const { journey: j, gps } = live.get();
     const t = this.demo && j ? j.startedAt + (this.demo.mono - 1_000_000) : Date.now();
     const seen = gps?.position;
-    const point = j ? nearestPoint(this.recent, t) : seen ? { ...seen, t, altMsl: null, speed: null, heading: null } : null;
+    // Ages come from the monotonic clock. The phone's wall clock can be some minutes wrong, GPS time is not.
+    const last = this.recent.at(-1);
+    const point = this.demo ? nearestPoint(this.recent, t) : j ? (last ? { ...last, t: t - this.ageMs() } : null) : seen ? { ...seen, t: t - seen.ageMs - (performance.now() - this.gpsAt), altMsl: null, speed: null, heading: null } : null;
     const w = this.world;
     const country = point && w ? (w.countryAt(point)?.name ?? null) : null;
     const city = point && w ? w.nearestCity(point) : null;
     const code = (p: Place | null) => p && { code: p.iata ?? p.name.slice(0, 3).toUpperCase(), name: p.name, airport: !!p.iata };
     return {
-      t, point, zone: this.demo?.info.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone, journeyId: j?.id ?? null, journey: j?.name || null,
+      t, point, zone: this.demo?.info.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone, journeyId: j?.id ?? null, demo: !!j?.isDemo, journey: j ? j.name || `${MODE_INFO[j.mode].label} journey` : null,
       place: city && city.distanceM < 25_000 ? (country ? `${city.name}, ${country}` : city.name) : (country ?? (point && w ? 'Open sea' : null)), from: code(j?.origin ?? null), to: code(j?.destination ?? null),
     };
   }

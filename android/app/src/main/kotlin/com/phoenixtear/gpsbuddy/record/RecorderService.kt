@@ -53,7 +53,8 @@ class RecorderService : Service(), Engine.Listener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            engine.stop(TimeZone.getDefault().id)
+            // When the phone is full this can fail. The journey then stays open and the app offers to finish it.
+            runCatching { engine.stop(TimeZone.getDefault().id) }.onFailure { engine.log.error("stop", it) }
             shutDown()
             return START_NOT_STICKY
         }
@@ -96,6 +97,10 @@ class RecorderService : Service(), Engine.Listener {
     }
 
     private fun onPosition(raw: RawFix) {
+        if (asked) {
+            asked = false
+            cancel(this, ASK_NOTIFICATION)
+        }
         engine.accept(raw)
         fix?.invoke()
     }
@@ -139,7 +144,7 @@ class RecorderService : Service(), Engine.Listener {
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION).setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).setContentIntent(openApp(this, false))
         if (a == null) return b.setContentTitle(getString(R.string.recording)).build()
         val stop = PendingIntent.getService(this, 2, Intent(this, RecorderService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
-        val (title, text) = NotificationText.make(this, a, gps?.lastFixAt ?: 0, gps?.satsSeen ?: 0)
+        val (title, text) = NotificationText.make(this, a, engine.lastPointAgeMs(), gps?.satsSeen ?: 0)
         return b.setContentTitle(title).setContentText(text).addAction(0, getString(R.string.stop), stop).build()
     }
 

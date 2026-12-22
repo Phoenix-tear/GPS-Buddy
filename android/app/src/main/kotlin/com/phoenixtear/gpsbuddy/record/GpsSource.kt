@@ -31,7 +31,8 @@ class GpsSource(private val context: Context, private val handler: Handler, priv
     private val geoid by lazy { Geoid(context.assets.open("geoid.bin")) }
     private var nmeaSeparation: Double? = null
     private var nmeaAt = 0L
-    private var running = false
+    @Volatile var running = false
+        private set
 
     @Volatile var satsSeen = 0
         private set

@@ -59,6 +59,12 @@ function load(): Settings {
   }
 }
 export const settings = new Store<Settings>(load());
+/** From a backup: only keys this version knows, with the same kind of value. */
+export function restoreSettings(text: string): void {
+  const o = JSON.parse(text) as Record<string, unknown>;
+  const same = Object.entries(DEFAULTS).filter(([k, v]) => k in o && typeof o[k] === typeof v && Array.isArray(o[k]) === Array.isArray(v));
+  settings.set({ ...Object.fromEntries(same.map(([k]) => [k, o[k]])), welcomed: true });
+}
 settings.subscribe(() => localStorage.setItem(KEY, JSON.stringify(settings.get())));
 export const useSettings = <R,>(pick: (s: Settings) => R): R => useStore(settings, pick);
 
@@ -82,7 +88,7 @@ export function toast(text: string, action?: { label: string; run: () => void })
 /** The last problems of the web part, for Settings > Problem report. Never put positions in here. */
 export const appErrors: string[] = [];
 export function noteError(where: string, e: unknown): void {
-  const text = `${new Date().toISOString().slice(0, 19)}Z ${where}: ${e instanceof Error ? e.message : String(e)}`.replace(/-?\d{1,3}\.\d{3,}/g, '#');
+  const text = `${new Date().toISOString().slice(0, 19)}Z ${where}: ${e instanceof Error ? e.message : String(e)}`.replace(/-?\d{1,3}\.\d{3,}/g, '#').replace(/[/\\][^\s'"),]+/g, '/#');
   appErrors.push(text);
   if (appErrors.length > 40) appErrors.shift();
 }

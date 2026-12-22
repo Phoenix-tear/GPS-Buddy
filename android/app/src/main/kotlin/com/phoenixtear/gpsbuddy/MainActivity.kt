@@ -31,13 +31,20 @@ class MainActivity : BridgeActivity() {
 
     override fun onResume() {
         super.onResume()
+        val engine = Engine.get(this)
         // The notification "Recording paused. Tap to continue" ends here. Now the app is visible, so Android allows GPS again.
         if (intent?.action == ACTION_CONTINUE) {
             intent.action = Intent.ACTION_MAIN
-            val open = Engine.get(this).db.openJourney()
-            if (open != null && !open.isDemo && GpsSource.allowed(this)) {
-                Engine.get(this).resume()
+            val open = engine.db.openJourney()
+            if (open != null && !open.isDemo && GpsSource.allowed(this)) engine.resume()
+        }
+        // Also when the app is opened in another way: a service that Android restarted by itself has no GPS in the background until this.
+        val a = engine.active
+        if (a != null && !a.isDemo && !a.paused && GpsSource.allowed(this)) {
+            try {
                 RecorderService.start(this)
+            } catch (e: IllegalStateException) {
+                engine.log.error("starting the recorder", e)
             }
         }
     }

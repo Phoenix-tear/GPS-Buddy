@@ -6,7 +6,7 @@ import { tileState } from '../map/protocol';
 import type { Region } from '../recorder/types';
 import { Icon } from '../ui/icons';
 import { Button, IconButton, useBack } from '../ui/parts';
-import { ui } from './store';
+import { settings, ui } from './store';
 
 const HEIGHT: Record<Mode, number> = { plane: 10_500, car: 0, train: 0, ship: 0, bike: 0, walk: 0 };
 const SECONDS = 60;
@@ -30,7 +30,7 @@ export function Preview({ region }: { region: Region }) {
     mapView.setPlaces(region.stops);
     mapView.setCamera('chase');
     return () => {
-      tileState.network = true;
+      tileState.network = settings.get().mapOnline;
       mapView.follow(null);
       mapView.setRoute(null);
       mapView.setPlaces([]);

@@ -69,17 +69,17 @@ function minimal(ctx: Ctx, w: number, h: number, u: number, d: StampData): void 
     let x = 6 * u;
     const px = Math.min(10.5 * u, ((w - 12 * u) / (big.length * 27)) * 7.6);
     for (const v of big) x += number(ctx, v, x, y, px, '#fff', 'rgb(255 255 255 / 0.85)') + 5 * u;
-    if (d.age) text(ctx, d.age, 6 * u, y - px - 0.6 * u, 3.1 * u, 500, ACCENT);
-  }
+    if (d.note) text(ctx, d.note, 6 * u, y - px - 0.6 * u, 3.1 * u, 500, ACCENT);
+  } else if (d.note) text(ctx, d.note, 6 * u, y, 3.1 * u, 500, ACCENT);
 }
 
 /** Three instruments in a dark panel, with a compass in the middle. */
 function cockpit(ctx: Ctx, w: number, h: number, u: number, d: StampData): void {
   const width = Math.min(w - 8 * u, 104 * u);
   const left = (w - width) / 2;
-  const foot = [join([d.place, d.coordinates]), join([route(d), d.journey === route(d) ? null : d.journey, when(d)])].filter((s) => s !== '');
+  const foot = [join([d.place, d.coordinates]), join([when(d), route(d), d.journey === route(d) ? null : d.journey])].filter((s) => s !== '');
   const instruments = d.altitude !== null || d.speed !== null || d.heading !== null;
-  const height = (instruments ? (d.age ? 26.5 : 23) : 3) * u + foot.length * 4.7 * u + 1.6 * u;
+  const height = (instruments ? (d.note ? 26.5 : 23) : 3) * u + foot.length * 4.7 * u + 1.6 * u;
   const top = h - 4 * u - height;
   round(ctx, left, top, width, height, 3.6 * u);
   ctx.fillStyle = 'rgb(5 14 26 / 0.86)';
@@ -94,8 +94,9 @@ function cockpit(ctx: Ctx, w: number, h: number, u: number, d: StampData): void 
     if (d.altitude) box(ctx, left + 3 * u, cy, side - 1 * u, u, 'ALTITUDE', d.altitude, false);
     if (d.speed) box(ctx, left + width - 3 * u, cy, side - 1 * u, u, 'SPEED', d.speed, true);
     if (d.heading && d.headingDeg !== null) compass(ctx, cx, cy, 9 * u, u, d.headingDeg, d.heading.value);
-    if (d.age) text(ctx, `GPS ${d.age}`, cx, top + 25.2 * u, 2.7 * u, 600, ACCENT, undefined, 'center');
+    if (d.note) text(ctx, d.note, cx, top + 25.2 * u, 2.7 * u, 600, ACCENT, undefined, 'center');
   }
+  else if (d.note) foot[foot.length - 1] = join([d.note, foot.at(-1) ?? null]);
   foot.forEach((s, i) => text(ctx, s, w / 2, top + height - 2.6 * u - (foot.length - 1 - i) * 4.7 * u, 3.1 * u, i === 0 ? 500 : 400, i === 0 ? '#fff' : '#b9c9da', width - 7 * u, 'center'));
 }
 function box(ctx: Ctx, x: number, cy: number, width: number, u: number, label: string, v: { value: string; unit: string }, right: boolean): void {
@@ -158,7 +159,7 @@ function boarding(ctx: Ctx, w: number, h: number, u: number, d: StampData): void
   ctx.clip();
   ctx.fillStyle = '#143a63';
   ctx.fillRect(left, top, width, 6.4 * u);
-  text(ctx, d.age ? `GPS ${d.age}` : 'GPS BUDDY', left + 4 * u, top + 4.4 * u, 2.8 * u, 700, d.age ? '#ffcb70' : '#fff');
+  text(ctx, d.note ? `GPS BUDDY  ·  ${d.note}` : 'GPS BUDDY', left + 4 * u, top + 4.4 * u, 2.8 * u, 700, d.note ? '#ffcb70' : '#fff');
   ctx.restore();
   const split = left + width - stub;
   ctx.setLineDash([1 * u, 1 * u]);

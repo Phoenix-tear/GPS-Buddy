@@ -169,7 +169,17 @@ class Engine(val db: RecorderDb, private val clock: PhoneClock, val log: EventLo
         }
         a.last = p
         a.stats.add(p)
-        result.gapFrom?.let {
+        try {
+            noteEvents(a, p, result.gapFrom)
+        } catch (e: Exception) {
+            // The position itself is safe. Statistics are counted again from the points.
+            log.error("saving an event", e)
+        }
+        listeners.forEach { it.onFix(a.id, id, p) }
+    }
+
+    private fun noteEvents(a: Active, p: Point, gapFrom: Point?) {
+        gapFrom?.let {
             db.insertEvent(a.id, it.fix.t, "gap_start")
             db.insertEvent(a.id, p.fix.t, "gap_end")
             log.add("GPS was missing for ${FixFilter.elapsed(it.fix, p.fix) / 1000} s")
@@ -179,7 +189,15 @@ class Engine(val db: RecorderDb, private val clock: PhoneClock, val log: EventLo
             a.unsaved = 0
             db.setJourney(a.id, ContentValues().apply { put("stats", RecorderDb.statsJson(a.stats()).toString()) })
         }
-        listeners.forEach { it.onFix(a.id, id, p) }
+    }
+
+    /** Age of the last stored position. The phone's wall clock can be wrong or change, so it is not used. */
+    fun lastPointAgeMs(): Long? = active?.takeIf { !it.isDemo }?.let { a -> a.last?.let { (clock.elapsed() + a.monoOffset - it.fix.mono).coerceAtLeast(0) } }
+
+    /** A demo is played by the screen. When the screen was built again, the demo ends and is kept. */
+    @Synchronized
+    fun endDemo() {
+        if (active?.isDemo == true) db.openJourney()?.let { stop(it.startZone) }
     }
 
     @Synchronized
@@ -203,6 +221,7 @@ class Engine(val db: RecorderDb, private val clock: PhoneClock, val log: EventLo
         val journey = row?.let { db.journeyJson(it.id) }
         if (journey != null && a != null) journey.put("stats", RecorderDb.statsJson(a.stats()))
         return JSONObject().put("status", status).put("journey", journey ?: JSONObject.NULL).put("lastPointId", row?.let { db.lastPoint(it.id)?.first } ?: JSONObject.NULL)
+            .put("lastPointAgeMs", lastPointAgeMs() ?: JSONObject.NULL)
     }
 
     companion object {

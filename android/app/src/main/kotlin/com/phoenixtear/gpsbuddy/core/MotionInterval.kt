@@ -25,8 +25,8 @@ class MotionInterval(mode: String) {
 
     companion object {
         const val STILL_AFTER_MS = 180_000L
-        /** Below the 15 seconds that count as a GPS gap. */
-        const val SLOW_MS = 10_000L
+        /** One lost position must not count as a GPS gap of 15 seconds, and a point is stored at least every 5 seconds. */
+        const val SLOW_MS = 5000L
         private const val MOVING_MPS = 1.0
         private const val MOVED_M = 25.0
     }

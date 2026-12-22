@@ -147,6 +147,83 @@ class MapsTest {
     }
 
     @Test
+    fun aServerThatDoesNotKnowAnythingNeverMakesAReadyMap() {
+        answer = { _, _ -> 404 to ByteArray(0) }
+        for (n in listOf(3, 100)) {
+            val id = region(listOf(group("satellite", 10, 0, n), group("vector", 10, 0, n)))
+            downloader().run(id)
+            assertEquals("failed", status(id))
+            assertEquals(0, db.region(id).getInt("tilesDone"))
+            assertEquals(2 * n, db.region(id).getInt("tilesTotal"))
+            store.deleteRegion(id)
+        }
+    }
+
+    @Test
+    fun aSingleTileThatDoesNotExistIsNoProblem() {
+        answer = { path, _ -> if (path == "/s/10/7/3") 404 to ByteArray(0) else 200 to jpeg }
+        val id = region(listOf(group("satellite", 10, 0, 50)))
+        downloader().run(id)
+        assertEquals("ready", status(id))
+        assertEquals(49, db.region(id).getInt("tilesTotal"))
+    }
+
+    @Test
+    fun aMapPausedBeforeItsTurnDoesNotStart() {
+        val id = region(listOf(group("satellite", 10, 0, 5)), listOf(group("satellite", 11, 0, 5)))
+        val d = downloader()
+        assertTrue(d.want(id))
+        d.pause(id)
+        d.runWanted(id)
+        assertEquals(0, requests.size)
+        // Continued and tapped twice: one job, and only one part.
+        assertTrue(d.want(id))
+        assertFalse(d.want(id))
+        d.runWanted(id)
+        d.runWanted(id)
+        assertEquals("part_done", status(id))
+        assertEquals(5, requests.size)
+    }
+
+    @Test
+    fun continuesRightAfterAPause() {
+        delay = 10
+        val id = region(listOf(group("satellite", 10, 0, 120)))
+        val d = downloader()
+        val first = thread { d.run(id) }
+        while (requests.size < 20) Thread.sleep(2)
+        d.pause(id)
+        val second = if (d.want(id)) thread { d.runWanted(id) } else null
+        first.join()
+        second?.join()
+        assertEquals("ready", status(id))
+    }
+
+    @Test
+    fun aMapThatLostASharedTileIsNotReadyAnyMore() {
+        val a = region(listOf(group("satellite", 10, 0, 10)))
+        val b = region(listOf(group("satellite", 10, 5, 10)))
+        downloader().run(a)
+        downloader().run(b)
+        store.file(Tile("satellite", 10, 7, 7)).writeBytes(jpeg.copyOf(900))
+        assertEquals(1, store.verify(a))
+        assertEquals("failed", status(b))
+        downloader().run(b)
+        assertEquals("ready", status(b))
+    }
+
+    @Test
+    fun stopsAskingAConnectionThatDoesNotWork() {
+        answer = { _, _ -> 500 to ByteArray(0) }
+        for (x in 0 until 30) assertNull(store.get(Tile("satellite", 10, x, 7), true))
+        assertEquals(4, requests.size)
+        answer = { _, _ -> 200 to jpeg }
+        assertNull(store.get(Tile("satellite", 10, 40, 7), true))
+        store.online()
+        assertNotNull(store.get(Tile("satellite", 10, 40, 7), true))
+    }
+
+    @Test
     fun waitsForWifi() {
         var asked = 0
         val seen = mutableListOf<String>()
