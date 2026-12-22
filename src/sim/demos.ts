@@ -210,7 +210,8 @@ function make(id: string): Track {
       return ground({ line: routes.train as unknown as Ground['line'], maxMps: 8.3, side: 0.7, accel: 0.25, stops: [[24_000, 120], [47_000, 300], [78_000, 60]], gapsM: [[42_600, 43_750]] });
     case 'mumbai-goa': {
       const line = greatCircleLine(SHIP, 2000);
-      return ground({ line: smooth(line).map((p) => [p.lon, p.lat, 0] as const), maxMps: 11, side: 0.06, accel: 0.02, stops: [], gapsM: [] });
+      // 12 m: the phone is on a passenger deck, not in the water.
+      return ground({ line: smooth(line).map((p) => [p.lon, p.lat, 12] as const), maxMps: 11, side: 0.06, accel: 0.02, stops: [], gapsM: [] });
     }
     default:
       throw new Error(`Unknown demo ${id}`);

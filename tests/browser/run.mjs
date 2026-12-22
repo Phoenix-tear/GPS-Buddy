@@ -463,6 +463,55 @@ await runParts({
     await a.done();
   }])),
 
+  // The screens that lie over the map, in every theme.
+  ...Object.fromEntries(['light', 'dark', 'cabin'].map((theme) => [`theme2-${theme}`, async (browser) => {
+    const a = await openApp(browser, { settings: { theme } });
+    await a.button('Try it with a demo journey').click();
+    await a.page.waitForTimeout(400);
+    await a.shot(`u-${theme}-demos`);
+    await a.button(/Mumbai to Goa/, false).click();
+    await a.page.getByText('DEMO', { exact: true }).waitFor();
+    await a.page.getByRole('radio', { name: '1x', exact: true }).click();
+    await a.skipTo(9000);
+    await a.tiles();
+    await a.page.waitForTimeout(2500);
+    await a.shot(`u-${theme}-live`);
+    await a.layout('live');
+    await a.button('Photo').click();
+    await a.button('Take a photo').waitFor();
+    await a.page.waitForTimeout(2500);
+    await a.shot(`u-${theme}-camera`);
+    await a.layout('camera');
+    await a.button('What the stamp shows').click();
+    await a.page.waitForTimeout(400);
+    await a.shot(`u-${theme}-stamp`);
+    await a.button('Close').click();
+    await a.button('Close the camera').click();
+    await a.button('Stop').click();
+    await a.page.waitForTimeout(1500);
+    await a.shot(`u-${theme}-stop`);
+    await a.button('Finish and save').click();
+    await a.button('Look at it').click();
+    await a.page.getByText('Highest altitude').waitFor();
+    await a.button('Share a picture').click();
+    await a.page.waitForFunction(() => document.querySelector('.share-card')?.width === 1080);
+    await a.page.waitForTimeout(500);
+    await a.shot(`u-${theme}-share`);
+    await a.button('Close').click();
+    await a.button('Back').click();
+    await a.button('Saved maps').click();
+    await a.shot(`u-${theme}-maps`);
+    await a.button('Map for a route').click();
+    await a.page.waitForTimeout(1200);
+    await a.shot(`u-${theme}-planner`);
+    await a.layout('planner');
+    await a.button('Destination').click();
+    await a.page.getByRole('searchbox').fill('Lon');
+    await a.page.waitForTimeout(500);
+    await a.shot(`u-${theme}-search`);
+    await a.done();
+  }])),
+
   // Small phone, large text, and a phone turned sideways.
   async sizes(browser) {
     for (const [name, o] of [['small', { viewport: { width: 340, height: 640 } }], ['large-text', { fontSize: '21px' }], ['landscape', { viewport: { width: 860, height: 400 } }]]) {

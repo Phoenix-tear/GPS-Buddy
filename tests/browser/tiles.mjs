@@ -34,14 +34,15 @@ export async function tile(source, z, x, y, online) {
     }
     const from = source === 'vector' ? vectorUrl.replace('{z}', z).replace('{x}', x).replace('{y}', y) : url[source](z, x, y);
     for (let attempt = 0; attempt < 3; attempt++) {
+      // The time limit can also strike while the content is being read. That is an attempt that failed, not the end of the test.
       const res = await fetch(from, { headers: { 'User-Agent': agent }, signal: AbortSignal.timeout(20_000) }).catch(() => null);
-      if (res?.ok) {
-        const body = Buffer.from(await res.arrayBuffer());
+      const body = res?.ok ? await res.arrayBuffer().then((b) => Buffer.from(b), () => null) : null;
+      if (body) {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, body);
         return { type: type[source], body };
       }
-      if (res && res.status < 500 && res.status !== 429) return null;
+      if (res && !res.ok && res.status < 500 && res.status !== 429) return null;
       await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
     }
     return null;

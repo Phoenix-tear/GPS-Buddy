@@ -25,7 +25,7 @@ export async function openApp(browser, { online = true, settings = {}, viewport 
     page, site, errors,
     button: (name, exact = true) => page.getByRole('button', { name, exact }),
     shot: (name) => page.screenshot({ path: `tests/output/${name}.png` }),
-    async tiles(ms = process.env.CI ? 60_000 : 25_000) {
+    async tiles(ms = process.env.CI ? 60_000 : 45_000) {
       await page.waitForTimeout(800);
       await page.waitForFunction(() => window.mapView.report().tilesLoaded, null, { timeout: ms });
       await page.waitForTimeout(400);

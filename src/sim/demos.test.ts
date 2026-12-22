@@ -10,7 +10,7 @@ const EXPECT = {
   'bom-lhr': { km: [7000, 7900], min: [470, 580], alt: [11150, 11400], kmh: [850, 930], gaps: 3 },
   'manali-keylong': { km: [66, 72], min: [75, 150], alt: [3150, 3280], kmh: [50, 65], gaps: 1 },
   'kalka-shimla': { km: [89, 95], min: [190, 300], alt: [2050, 2110], kmh: [25, 32], gaps: 1 },
-  'mumbai-goa': { km: [390, 440], min: [580, 720], alt: [-1, 25], kmh: [38, 42], gaps: 0 },
+  'mumbai-goa': { km: [390, 440], min: [580, 720], alt: [11, 37], kmh: [38, 42], gaps: 0 },
 } as const;
 
 describe('demo journeys', () => {
