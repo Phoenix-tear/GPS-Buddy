@@ -1,0 +1,17 @@
+{
+  "sha": "10e82b698dfa4024185e11d6bb8a15befc03619a",
+  "branch": "main",
+  "run": 13,
+  "attempt": 1,
+  "result": "failure",
+  "failedStep": "Checks > Browser tests",
+  "jobs": {
+    "checks": "failure",
+    "android": "skipped",
+    "emulator": "skipped",
+    "release": "skipped"
+  },
+  "emulator": "skipped",
+  "signedWithRealKey": false,
+  "release": null
+}
