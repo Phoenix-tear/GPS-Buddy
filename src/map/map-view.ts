@@ -253,6 +253,12 @@ export class MapView {
     const c = map.cameraForBounds(b, { padding: { top: 60, bottom: 40, left: 40, right: 40 }, maxZoom });
     if (c) map.easeTo({ center: c.center!, zoom: Math.min(maxZoom, c.zoom ?? 5), pitch, bearing: 0, duration: 900 });
   }
+  /** Nothing to follow any more: slowly back to the globe. */
+  overview(): void {
+    if (this.camera === 'free') return;
+    this.setCamera('free');
+    this.map?.easeTo({ zoom: 3, pitch: 0, bearing: 0, duration: 1600 });
+  }
   flyTo(p: LatLon, zoom: number): void {
     this.setCamera('free');
     this.map?.easeTo({ center: [p.lon, p.lat], zoom, duration: 1200 });

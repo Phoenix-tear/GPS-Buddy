@@ -65,6 +65,30 @@ class EngineTest {
         assertEquals(10, RecorderDb(context).points(id, 0, 0, Long.MAX_VALUE, 0).getInt("total"))
     }
 
+    /** 14 hours with a position every 2 seconds must stay small on the phone and quick to open. */
+    @Test
+    fun aFlightOf14HoursStaysHealthy() {
+        val e = engine()
+        val id = e.start(options()).id
+        val db = e.db.writableDatabase
+        // One transaction only for this test. On the phone each point is written by itself.
+        db.beginTransaction()
+        e.fly(25_200)
+        db.setTransactionSuccessful()
+        db.endTransaction()
+        db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() }
+        val bytes = context.getDatabasePath(RecorderDb.NAME).length()
+        assertTrue("database has ${bytes / 1000} kB", bytes < 6_000_000)
+        val t = System.nanoTime()
+        val page = e.db.points(id, 0, 0, Long.MAX_VALUE, 8000)
+        val ms = (System.nanoTime() - t) / 1_000_000
+        println("14-hour flight: ${bytes / 1000} kB, ${page.getJSONArray("rows").length()} rows of the trail in $ms ms")
+        assertEquals(25_200, page.getInt("total"))
+        assertTrue("opening took $ms ms", ms < 3000)
+        val stats = e.also { it.stop("UTC") }.db.journeyJson(id)!!.getJSONObject("stats")
+        assertEquals(25_199 * 2000L, stats.getLong("durationMs"))
+    }
+
     @Test
     fun continuesTheSameJourneyAfterTheProcessWasKilled() {
         val first = engine()

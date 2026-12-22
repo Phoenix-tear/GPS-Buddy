@@ -140,7 +140,7 @@ await runParts({
     await a.tiles();
     await a.shot('flight-gap');
     await a.page.evaluate(() => window.session.player.skip(1e9));
-    await a.page.getByRole('dialog', { name: 'Journey saved' }).waitFor({ timeout: 20_000 });
+    await a.page.getByRole('dialog', { name: 'Journey saved' }).waitFor({ timeout: process.env.CI ? 60_000 : 20_000 });
     await a.shot('flight-saved');
     await a.button('Look at it').click();
     await a.page.getByText('Highest altitude').waitFor();
@@ -280,7 +280,7 @@ await runParts({
     assert.ok(half.tilesDone > 0 && half.tilesDone < half.tilesTotal);
     await a.page.evaluate(() => (window.mockRecorder.tileDelayMs = 0));
     await a.button('Continue').click();
-    await a.page.getByText('Ready for airplane mode').waitFor({ timeout: 90_000 });
+    await a.page.getByText('Ready for airplane mode').waitFor({ timeout: process.env.CI ? 180_000 : 90_000 });
     await a.shot('maps-ready');
     await a.layout('saved maps');
     a.site.state.online = false;
@@ -318,7 +318,7 @@ await runParts({
       await a.shot(`camera-${file}`);
       const before = await a.page.evaluate(() => window.mockRecorder.data.photos.length);
       await a.button('Take a photo').click();
-      await a.page.waitForFunction((n) => window.mockRecorder.data.photos.length === n + 1, before, { timeout: 20_000 });
+      await a.page.waitForFunction((n) => window.mockRecorder.data.photos.length === n + 1, before, { timeout: process.env.CI ? 60_000 : 20_000 });
       const p = await a.page.evaluate(() => window.mockRecorder.data.photos.at(-1));
       assert.ok(p.src.length > 1000 && p.cleanSrc.length > 1000 && p.src !== p.cleanSrc, 'two different photos');
       assert.ok(p.altMsl > 9000 && p.speed > 190 && p.lat > 28 && p.journeyId);

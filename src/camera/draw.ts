@@ -22,7 +22,7 @@ function text(ctx: Ctx, s: string, x: number, y: number, px: number, weight: num
   ctx.font = `${weight} ${size}px ${FONT}`;
   let width = ctx.measureText(s).width;
   if (max && width > max) {
-    size = Math.max(px * 0.62, (px * max) / width);
+    size = Math.max(px * 0.8, (px * max) / width);
     ctx.font = `${weight} ${size}px ${FONT}`;
     width = ctx.measureText(s).width;
     while (max && width > max && s.length > 4) {
@@ -41,7 +41,7 @@ function number(ctx: Ctx, v: { value: string; unit: string }, x: number, y: numb
   const b = v.unit ? text(ctx, v.unit, x + a + px * 0.16, y, px * 0.42, 500, unitFill) + px * 0.16 : 0;
   return a + b;
 }
-const route = (d: StampData) => (d.to ? (d.from ? `${d.from.name} to ${d.to.name}` : `To ${d.to.name}`) : null);
+const route = (d: StampData) => (d.to ? (d.from ? (d.from.airport && d.to.airport ? `${d.from.code} → ${d.to.code}` : `${d.from.name} to ${d.to.name}`) : `To ${d.to.name}`) : null);
 const when = (d: StampData) => (d.date ? `${d.date}  ${d.time}` : null);
 const join = (parts: (string | null | undefined)[]) => parts.filter(Boolean).join('  ·  ');
 
@@ -79,7 +79,7 @@ function cockpit(ctx: Ctx, w: number, h: number, u: number, d: StampData): void 
   const left = (w - width) / 2;
   const foot = [join([d.place, d.coordinates]), join([route(d), d.journey === route(d) ? null : d.journey, when(d)])].filter((s) => s !== '');
   const instruments = d.altitude !== null || d.speed !== null || d.heading !== null;
-  const height = (instruments ? 23 : 3) * u + foot.length * 4.7 * u + 1.6 * u;
+  const height = (instruments ? (d.age ? 26.5 : 23) : 3) * u + foot.length * 4.7 * u + 1.6 * u;
   const top = h - 4 * u - height;
   round(ctx, left, top, width, height, 3.6 * u);
   ctx.fillStyle = 'rgb(5 14 26 / 0.86)';
@@ -94,7 +94,7 @@ function cockpit(ctx: Ctx, w: number, h: number, u: number, d: StampData): void 
     if (d.altitude) box(ctx, left + 3 * u, cy, side - 1 * u, u, 'ALTITUDE', d.altitude, false);
     if (d.speed) box(ctx, left + width - 3 * u, cy, side - 1 * u, u, 'SPEED', d.speed, true);
     if (d.heading && d.headingDeg !== null) compass(ctx, cx, cy, 9 * u, u, d.headingDeg, d.heading.value);
-    if (d.age) text(ctx, `GPS ${d.age}`, cx, top + 1.1 * u + 21.6 * u, 2.6 * u, 600, ACCENT, undefined, 'center');
+    if (d.age) text(ctx, `GPS ${d.age}`, cx, top + 25.2 * u, 2.7 * u, 600, ACCENT, undefined, 'center');
   }
   foot.forEach((s, i) => text(ctx, s, w / 2, top + height - 2.6 * u - (foot.length - 1 - i) * 4.7 * u, 3.1 * u, i === 0 ? 500 : 400, i === 0 ? '#fff' : '#b9c9da', width - 7 * u, 'center'));
 }

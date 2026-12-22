@@ -5,7 +5,7 @@ const ALL: StampKey[] = ['altitude', 'speed', 'place', 'coordinates', 'heading',
 const t = Date.UTC(2026, 0, 5, 20, 0);
 const input: StampInput = {
   t, zone: 'Asia/Kolkata', point: { t: t - 1000, lat: 32.5, lon: 77.2, altMsl: 10_668, speed: 230, heading: 12 }, place: 'Himachal Pradesh, India',
-  from: { code: 'DEL', name: 'Delhi' }, to: { code: 'IXL', name: 'Leh' }, journey: 'Delhi to Leh',
+  from: { code: 'DEL', name: 'Delhi', airport: true }, to: { code: 'IXL', name: 'Leh', airport: true }, journey: 'Delhi to Leh',
 };
 describe('photo stamp', () => {
   it('shows everything in the chosen units and the local time', () => {

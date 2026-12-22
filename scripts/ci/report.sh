@@ -7,7 +7,10 @@ logs="$RUNNER_TEMP/ci-logs"
 for shot in emulator-output/*.png; do
   if [ -s "$shot" ]; then cp "$shot" "$RUNNER_TEMP/report/emulator-$(basename "$shot")"; fi
 done
-if [ -s emulator-output/recorder.txt ]; then cp emulator-output/recorder.txt "$RUNNER_TEMP/report/emulator-recorder.txt"; fi
+for text in recorder app; do
+  if [ -s "emulator-output/$text.txt" ]; then cp "emulator-output/$text.txt" "$RUNNER_TEMP/report/emulator-$text.txt"; fi
+done
+if [ -s emulator-output/app-stamped.jpg ]; then cp emulator-output/app-stamped.jpg "$RUNNER_TEMP/report/emulator-app-stamped.jpg"; fi
 for attempt in 1 2 3 4 5 6; do
   rm -rf "$logs"
   git worktree prune

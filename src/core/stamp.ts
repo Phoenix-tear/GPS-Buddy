@@ -3,6 +3,12 @@ import { localDate, localTime } from './time';
 import { altitude, coordinates, heading, speed, type Shown, type UnitSystem } from './units';
 import type { Point } from './model';
 
+export interface StampPlace {
+  /** Three letters. */
+  code: string;
+  name: string;
+  airport: boolean;
+}
 export interface StampInput {
   /** Moment of the photo. */
   t: number;
@@ -10,8 +16,8 @@ export interface StampInput {
   /** The real position closest to it. */
   point: Pick<Point, 't' | 'lat' | 'lon' | 'altMsl' | 'speed' | 'heading'> | null;
   place: string | null;
-  from: { code: string; name: string } | null;
-  to: { code: string; name: string } | null;
+  from: StampPlace | null;
+  to: StampPlace | null;
   journey: string | null;
 }
 export type StampKey = 'altitude' | 'speed' | 'place' | 'coordinates' | 'heading' | 'date' | 'route' | 'journey';
@@ -24,8 +30,8 @@ export interface StampData {
   coordinates: string | null;
   date: string | null;
   time: string | null;
-  from: { code: string; name: string } | null;
-  to: { code: string; name: string } | null;
+  from: StampPlace | null;
+  to: StampPlace | null;
   journey: string | null;
   /** "2 min ago", when the position is older than 30 seconds. */
   age: string | null;

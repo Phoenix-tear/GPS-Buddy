@@ -170,6 +170,7 @@ class LiveSession {
       mapView.setRoute(null);
       mapView.setPlaces([]);
       mapView.follow(null);
+      mapView.overview();
       return;
     }
     mapView.setVehicle(j.mode);
@@ -298,7 +299,7 @@ class LiveSession {
     const w = this.world;
     const country = point && w ? (w.countryAt(point)?.name ?? null) : null;
     const city = point && w ? w.nearestCity(point) : null;
-    const code = (p: Place | null) => p && { code: p.iata ?? p.name.slice(0, 3).toUpperCase(), name: p.name };
+    const code = (p: Place | null) => p && { code: p.iata ?? p.name.slice(0, 3).toUpperCase(), name: p.name, airport: !!p.iata };
     return {
       t, point, zone: this.demo?.info.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone, journeyId: j?.id ?? null, journey: j?.name || null,
       place: city && city.distanceM < 25_000 ? (country ? `${city.name}, ${country}` : city.name) : (country ?? (point && w ? 'Open sea' : null)), from: code(j?.origin ?? null), to: code(j?.destination ?? null),

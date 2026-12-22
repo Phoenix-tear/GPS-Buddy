@@ -8,7 +8,8 @@ export async function openApp(browser, { online = true, settings = {}, viewport 
   site.state.online = online;
   const context = await browser.newContext({ viewport, deviceScaleFactor: scale, hasTouch: true, permissions });
   const page = await context.newPage();
-  page.setDefaultTimeout(12_000);
+  // GitHub's computers draw 3D without a graphics card and are several times slower.
+  page.setDefaultTimeout(process.env.CI ? 45_000 : 12_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !m.text().includes('status of 404') && errors.push(m.text()));
@@ -24,7 +25,7 @@ export async function openApp(browser, { online = true, settings = {}, viewport 
     page, site, errors,
     button: (name, exact = true) => page.getByRole('button', { name, exact }),
     shot: (name) => page.screenshot({ path: `tests/output/${name}.png` }),
-    async tiles(ms = 25_000) {
+    async tiles(ms = process.env.CI ? 60_000 : 25_000) {
       await page.waitForTimeout(800);
       await page.waitForFunction(() => window.mapView.report().tilesLoaded, null, { timeout: ms });
       await page.waitForTimeout(400);
@@ -52,6 +53,7 @@ export async function openApp(browser, { online = true, settings = {}, viewport 
           if (r.left < -1 || r.right > w + 1) out.push(`outside: ${name}`);
           if (el.tagName === 'BUTTON' && !el.classList.contains('credit') && (r.height < 43.5 || r.width < 43.5)) out.push(`small: ${name} ${Math.round(r.width)}x${Math.round(r.height)}`);
         }
+        for (const el of document.querySelectorAll('.value.big b, .segmented button, .btn span, .tabs button')) if (el.checkVisibility() && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') out.push(`cut off: ${el.textContent}`);
         return [...new Set(out)];
       });
       assert.deepEqual(bad, [], `layout of ${where}`);
@@ -66,7 +68,7 @@ export async function openApp(browser, { online = true, settings = {}, viewport 
 }
 
 /** Runs the parts, a few at a time. Each has its own app and data. */
-export async function runParts(parts, atOnce = 3) {
+export async function runParts(parts, atOnce = process.env.CI ? 2 : 3) {
   const only = process.argv.slice(2);
   const queue = Object.entries(parts).filter(([n]) => only.length === 0 || only.includes(n));
   let failed = 0;

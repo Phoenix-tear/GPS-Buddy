@@ -155,7 +155,7 @@ jobs:
     name: Emulator (does not block the release)
     needs: android
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -167,6 +167,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Python library for reading photos
+        run: python3 -m pip install --quiet --break-system-packages pillow==13.0.0
       - name: Emulator tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -174,7 +176,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: bash scripts/ci/emulator-test.sh && bash scripts/ci/emulator-recorder.sh
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
+          script: bash scripts/ci/emulator-all.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
