@@ -67,6 +67,10 @@ describe('numbers', () => {
     expect(secondsLeft(100_000, [200, 200, null])).toBe(500);
     expect(secondsLeft(100_000, [0, 0.1])).toBeNull();
     expect(secondsLeft(100_000, [])).toBeNull();
+    // In climb a plane is slower than later. On the ground nothing is promised.
+    expect(secondsLeft(630_000, [95, 95], true)! / 60).toBeCloseTo(55, -1);
+    expect(secondsLeft(630_000, [6, 7], true)).toBeNull();
+    expect(secondsLeft(60_000, [100], true)).toBe(600);
   });
   it('GPS quality', () => {
     expect(gpsQuality(at(0), 0)).toBe('good');

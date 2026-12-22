@@ -38,13 +38,38 @@ jobs:
         run: npm test
       - name: Web build
         run: npm run build
+      # The browser tests need the world map of the app. It is only taken from the cache or downloaded once.
+      - name: World map from cache
+        id: world
+        uses: actions/cache/restore@v6
+        with:
+          path: android/app/src/main/assets/world-tiles
+          key: world-${{ hashFiles('scripts/fetch-world.mjs') }}
+      - name: Download world map
+        if: steps.world.outputs.cache-hit != 'true'
+        timeout-minutes: 20
+        run: node scripts/fetch-world.mjs
+      - name: Keep world map
+        if: steps.world.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: android/app/src/main/assets/world-tiles
+          key: world-${{ hashFiles('scripts/fetch-world.mjs') }}
+      # Detailed tiles of the demo routes. Kept, so the free map servers are not asked again for each build.
+      - uses: actions/cache@v6
+        with:
+          path: tests/output/tiles
+          key: test-tiles-${{ hashFiles('src/sim/**', 'tests/browser/run.mjs') }}
+          restore-keys: test-tiles-
       - name: Browser tests
         run: npm run test:browser
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: browser-screenshots
-          path: tests/output
+          path: |
+            tests/output
+            !tests/output/tiles
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v7

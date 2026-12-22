@@ -2,17 +2,17 @@
 
 ## Now
 
-Milestone 3: recorder plugin.
+Milestones 3 to 8 are written. Being tested on GitHub (Kotlin photos and backup, emulator).
 
 ## Next three steps
 
-1. Green build with the Kotlin recorder, emulator recorder test looked at.
-2. Tile server and downloader in Kotlin (section F).
-3. World tiles script, map style, tile protocol with cut-outs.
+1. Green build and green emulator test for the app with all screens.
+2. Second design round over all screenshots, 14-hour flight test.
+3. Separate review by a subagent, fixes, acceptance list, README, morning report.
 
 ## Known problems
 
-None.
+None known. Things that need a real phone are in PHONE_TESTS.md.
 
 ## Milestones
 
@@ -39,15 +39,33 @@ None.
   - [x] TypeScript interface for the plugin
   - [x] Browser mock with the same interface
   - [x] Demo journeys
-  - [ ] Kotlin: filter, statistics, geoid with shared test vectors
-  - [ ] Kotlin: database with versioned upgrades
-  - [ ] Kotlin: foreground service, notification, wake lock, recovery
-  - [ ] Kotlin: plugin and demo feed
-  - [ ] Emulator tests: screen off, swipe away, process kill
-- [ ] 4. Offline maps and route download
-- [ ] 5. Live 3D screen, vehicles, cameras, numbers
+  - [x] Kotlin: filter, statistics, geoid with shared test vectors (build 11)
+  - [x] Kotlin: database with versioned upgrades (build 11)
+  - [x] Kotlin: foreground service, notification, wake lock, recovery (build 11: unit tests, emulator "app open" and "screen off")
+  - [x] Kotlin: plugin and demo feed
+  - [ ] Emulator tests: swipe away, process kill
+- [x] 4. Offline maps and route download
+  - [x] Tile store, gentle downloader, world map in Kotlin (tests: MapsTest)
+  - [x] Tile protocol with cut-outs, map style, offline places
+  - [x] Route planner with search, tap on the map, stops, size estimate
+  - [x] Saved maps: progress, pause, continue, delete, storage
+  - [x] Offline preview, tested with the network blocked (browser test "download")
+- [x] 5. Live 3D screen, vehicles, cameras, numbers
+  - [x] Vehicles, trail, chase/top/pilot/free cameras
+  - [x] Live numbers, GPS search help, gap label, glance view, battery saver (browser tests "flight", "glance", "record")
 - [ ] 6. Camera and stamps
+  - [x] Camera screen, three stamp styles, preview (browser test "camera")
+  - [ ] Kotlin: gallery, EXIF, phone camera (FilesTest)
+  - [ ] Stamps looked at on bright and dark photos, portrait and landscape
 - [ ] 7. Journeys, charts, replay, GPX, backup and restore
+  - [x] List, details, charts, replay, edit, delete with undo, GPX, share card (browser test "journeys")
+  - [ ] Kotlin: backup and restore (FilesTest)
 - [ ] 8. First launch, help, settings, problem report, cabin mode, design polish (two rounds)
+  - [x] Welcome, help, about, settings, problem report
+  - [ ] Design round 1
+  - [ ] Design round 2
 - [ ] 9. Tests (section N), separate review, fixes
+  - [x] Browser test suite with 12 parts
+  - [ ] 14-hour flight
+  - [ ] Separate review and fixes
 - [ ] 10. Definition of done (section Q), README, final release

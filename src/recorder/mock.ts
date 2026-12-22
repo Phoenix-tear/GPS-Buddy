@@ -286,7 +286,14 @@ export class MockRecorder implements Recorder {
     return body;
   }
   async getTile(o: { source: string; z: number; x: number; y: number; network: boolean }): Promise<ArrayBuffer | null> {
-    return (await this.saved(tileKey(o.source, o.z, o.x, o.y))) ?? (o.network ? this.fetchTile(o.source, o.z, o.x, o.y) : null);
+    const own = await this.saved(tileKey(o.source, o.z, o.x, o.y));
+    if (own) return own;
+    const ext = { satellite: 'jpg', terrain: 'png' }[o.source];
+    if (ext && o.z <= 5) {
+      const res = await fetch(`/world-tiles/${o.source}/${o.z}/${o.x}/${o.y}.${ext}`).catch(() => null);
+      if (res?.ok) return res.arrayBuffer();
+    }
+    return o.network ? this.fetchTile(o.source, o.z, o.x, o.y) : null;
   }
   private keys(groups: TileGroup[]): { source: string; z: number; x: number; y: number }[] {
     return groups.flatMap((g) => Array.from({ length: g.xy.length / 2 }, (_, i) => ({ source: g.source, z: g.z, x: g.xy[i * 2]!, y: g.xy[i * 2 + 1]! })));
@@ -310,13 +317,14 @@ export class MockRecorder implements Recorder {
     await this.ready;
     for (const p of o.parts) if (this.keys(p).filter((t) => t.source === 'vector').length > VECTOR_LIMIT.tiles) throw new Error('A download may not have more than 3,000 OpenFreeMap tiles.');
     const { parts, ...rest } = copy(o);
-    const r = { ...rest, id: uuid(), status: 'new' as const, message: '', tilesTotal: this.keys(parts.flat()).length, tilesDone: 0, bytes: 0, parts: parts.length, partsDone: 0, verifiedAt: null, createdAt: Date.now(), groups: parts };
+    const r = { ...rest, id: uuid(), status: 'new' as const, message: '', tilesTotal: this.keys(parts.flat()).length, tilesDone: 0, bytes: 0, parts: parts.length, partsDone: 0, wifiOnly: true, verifiedAt: null, createdAt: Date.now(), groups: parts };
     this.data.regions.push(r);
     this.dirty = true;
     return { region: this.show(r) };
   }
-  async downloadRegion({ id }: { id: string }): Promise<{ region: Region }> {
+  async downloadRegion({ id, wifiOnly }: { id: string; wifiOnly: boolean }): Promise<{ region: Region }> {
     const r = this.region(id);
+    r.wifiOnly = wifiOnly;
     this.stopped.delete(id);
     r.status = 'downloading';
     void this.run(r);
@@ -362,7 +370,7 @@ export class MockRecorder implements Recorder {
     this.emit('downloadProgress', this.show(r));
     return { region: this.show(r) };
   }
-  resumeDownload(o: { id: string }) {
+  resumeDownload(o: { id: string; wifiOnly: boolean }) {
     return this.downloadRegion(o);
   }
   async deleteRegion({ id }: { id: string }): Promise<void> {
@@ -414,7 +422,7 @@ export class MockRecorder implements Recorder {
     const clean = this.file(`${id}-clean.jpg`, await blob(o.clean));
     const stamped = this.file(`${id}.jpg`, await blob(o.stamped));
     const photo: Photo = {
-      id, journeyId: o.journeyId, t: o.t, cleanUri: clean.uri, stampedUri: stamped.uri, src: `data:image/jpeg;base64,${o.stamped}`,
+      id, journeyId: o.journeyId, t: o.t, cleanUri: clean.uri, stampedUri: stamped.uri, src: `data:image/jpeg;base64,${o.stamped}`, cleanSrc: `data:image/jpeg;base64,${o.clean}`,
       lat: o.point?.lat ?? null, lon: o.point?.lon ?? null, altMsl: o.point?.altMsl ?? null, speed: o.point?.speed ?? null, fixAgeMs: o.point ? o.t - o.point.t : null,
     };
     this.data.photos.push(photo);

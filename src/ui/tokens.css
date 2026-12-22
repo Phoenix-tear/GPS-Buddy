@@ -16,7 +16,7 @@
   --bg: #07111f;
   --surface: #0e1c2f;
   --surface-2: #17293f;
-  --glass: rgb(9 20 35 / 0.86);
+  --glass: rgb(9 20 35 / 0.93);
   --line: rgb(160 195 230 / 0.16);
   --text: #f2f7fc;
   --muted: #a5b8cc;
@@ -32,7 +32,7 @@
   --bg: #eef3f8;
   --surface: #ffffff;
   --surface-2: #e3ebf3;
-  --glass: rgb(255 255 255 / 0.93);
+  --glass: rgb(255 255 255 / 0.95);
   --line: rgb(20 50 80 / 0.14);
   --text: #0b1a2b;
   --muted: #4a5f75;
@@ -49,7 +49,7 @@
   --bg: #0a0402;
   --surface: #140905;
   --surface-2: #20100a;
-  --glass: rgb(14 6 3 / 0.92);
+  --glass: rgb(14 6 3 / 0.95);
   --line: rgb(220 110 60 / 0.18);
   --text: #d9834f;
   --muted: #b56c43;

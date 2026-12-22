@@ -11,7 +11,7 @@ shown=no
 for _ in $(seq 1 20); do
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb shell cat /sdcard/ui.xml > emulator-output/ui.xml 2> /dev/null
-  if grep -q "Version 1.0" emulator-output/ui.xml; then shown=yes; break; fi
+  if grep -q "See where you are" emulator-output/ui.xml; then shown=yes; break; fi
   sleep 2
 done
 adb exec-out screencap -p > emulator-output/start.png

@@ -21,3 +21,13 @@ One line each: decision, then reason.
 - Deleted journeys stay hidden in the database for 30 days, then they are removed. That makes undo safe.
 - After a pause or a phone restart the stored monotonic clock continues with an offset, so durations stay correct.
 - A demo that is interrupted is finished with what it has. Only real journeys can continue.
+- Terrain below sea level is drawn at 0 m: the sea floor in the height data would otherwise make holes in the sea.
+- Empty satellite tiles (a tiny white PNG near Antarctica) are accepted as valid: the server sends them on purpose.
+- When a detailed tile is missing, a part of a coarser one is cut out: vector shapes are clipped, heights are decoded first.
+- The download of a part stops before 50 MB of OpenFreeMap data with room for tiles that are still on the way: the rest becomes a new part.
+- On land and sea the trail is a map line on the ground, only planes use the 3D trail with a curtain.
+- Arrival time of a flight counts the way before the approach at cruise speed or faster: the speed during climb would promise an arrival hours too late. It is labelled as estimated.
+- A photo stamp uses no position older than one hour.
+- The phone's own camera app is offered when the camera does not open, but not when the camera permission is refused: Android then refuses both.
+- Backups are ZIP files with one JSON file for each journey and the photos: large collections do not have to fit into memory. A copy goes to Downloads, so it survives removing the app.
+- Shared pictures hide everything within 1.5 km of the start and end, unless these are airports of a flight.

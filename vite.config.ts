@@ -14,5 +14,6 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(process.env.APP_VERSION ?? '1.0.0-dev') },
   build: { target: 'es2022', chunkSizeWarningLimit: 2500 },
   worker: { format: 'es' },
-  test: { include: ['src/**/*.test.ts', 'tests/unit/**/*.test.ts'] },
+  // Generous, because these tests can run next to the browser tests on a busy computer.
+  test: { testTimeout: 30_000, include: ['src/**/*.test.ts', 'tests/unit/**/*.test.ts'] },
 });

@@ -106,6 +106,7 @@ export interface Photo {
   stampedUri: string;
   /** Address that an <img> in the app can show. */
   src: string;
+  cleanSrc: string | null;
   lat: number | null;
   lon: number | null;
   altMsl: number | null;
@@ -161,6 +162,7 @@ export interface Region {
   parts: number;
   /** Number of finished parts. */
   partsDone: number;
+  wifiOnly: boolean;
   verifiedAt: number | null;
   createdAt: number;
 }
@@ -211,6 +213,8 @@ export interface BackupResult {
 }
 
 export interface SavedFile {
+  /** Only for backups: a copy is in Downloads/GPS Buddy. */
+  inDownloads?: boolean;
   uri: string;
   name: string;
   bytes: number;

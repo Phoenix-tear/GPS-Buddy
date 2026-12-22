@@ -1,7 +1,9 @@
 package com.phoenixtear.gpsbuddy
 
 import android.Manifest
+import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -11,8 +13,11 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.provider.Settings
+import android.util.Base64
 import android.view.WindowManager
+import androidx.activity.result.ActivityResult
 import androidx.core.content.pm.PackageInfoCompat
 import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
@@ -20,11 +25,16 @@ import com.getcapacitor.PermissionState
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
+import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
 import com.phoenixtear.gpsbuddy.core.Point
 import com.phoenixtear.gpsbuddy.core.RawFix
+import com.phoenixtear.gpsbuddy.files.Backup
+import com.phoenixtear.gpsbuddy.files.PhotoFacts
+import com.phoenixtear.gpsbuddy.files.PhotoStore
+import com.phoenixtear.gpsbuddy.files.Shared
 import com.phoenixtear.gpsbuddy.maps.DownloadService
 import com.phoenixtear.gpsbuddy.maps.TileClient
 import com.phoenixtear.gpsbuddy.maps.TileStore
@@ -35,7 +45,12 @@ import com.phoenixtear.gpsbuddy.record.RecorderDb
 import com.phoenixtear.gpsbuddy.record.RecorderService
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 
 /** The bridge between the web app and Kotlin. The contract is src/recorder/types.ts. */
@@ -45,6 +60,8 @@ import java.util.concurrent.Executors
         Permission(alias = "location", strings = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION]),
         Permission(alias = "notifications", strings = ["android.permission.POST_NOTIFICATIONS"]),
         Permission(alias = "camera", strings = [Manifest.permission.CAMERA]),
+        // Android 8 and 9 need this for saving into the gallery.
+        Permission(alias = "cameraOld", strings = [Manifest.permission.CAMERA, Manifest.permission.WRITE_EXTERNAL_STORAGE]),
     ],
 )
 class RecorderPlugin : Plugin(), Engine.Listener {
@@ -56,6 +73,10 @@ class RecorderPlugin : Plugin(), Engine.Listener {
     private var watchedFix: RawFix? = null
     private var lastStatusAt = 0L
     private lateinit var tiles: TileStore
+    private lateinit var photos: PhotoStore
+
+    /** Backups and photos take seconds. The buttons of the recorder must not wait for them. */
+    private val files = Executors.newSingleThreadExecutor()
     private val onProgress: (JSONObject) -> Unit = { if (visible) notifyListeners("downloadProgress", js(it)) }
 
     @Volatile
@@ -68,8 +89,9 @@ class RecorderPlugin : Plugin(), Engine.Listener {
         RecorderService.createChannel(context)
         RecorderService.status = ::gpsChanged
         tiles = TileStore.get(context)
+        photos = PhotoStore(context, engine.db)
         DownloadService.downloader(context).addListener(onProgress)
-        bridge.webViewClient = TileClient(bridge, tiles) { null }
+        bridge.webViewClient = TileClient(bridge, tiles, photos::picture)
     }
 
     override fun handleOnResume() {
@@ -91,6 +113,7 @@ class RecorderPlugin : Plugin(), Engine.Listener {
         watcher?.stop()
         gpsThread.quitSafely()
         worker.shutdown()
+        files.shutdown()
     }
 
     // Events. While the app is hidden nothing is sent, because the web view would only collect it.
@@ -232,7 +255,7 @@ class RecorderPlugin : Plugin(), Engine.Listener {
     fun requestPermission(call: PluginCall) {
         val what = call.getString("what") ?: return call.reject("what is missing")
         if (permission(what) == "granted") return call.resolve(JSObject().put("result", "granted"))
-        requestPermissionForAlias(what, call, "permissionAnswered")
+        requestPermissionForAlias(if (what == "camera" && Build.VERSION.SDK_INT < 29) "cameraOld" else what, call, "permissionAnswered")
     }
 
     @PermissionCallback
@@ -248,7 +271,7 @@ class RecorderPlugin : Plugin(), Engine.Listener {
     @PluginMethod
     fun getJourney(call: PluginCall) = run(call) {
         val id = id(call)
-        JSObject().put("journey", journey(id)).put("events", engine.db.events(id)).put("photos", JSONArray())
+        JSObject().put("journey", journey(id)).put("events", engine.db.events(id)).put("photos", photos.photos(id))
     }
 
     private fun journey(id: String): JSONObject = engine.db.journeyJson(id) ?: throw IllegalArgumentException("Journey not found.")
@@ -342,6 +365,106 @@ class RecorderPlugin : Plugin(), Engine.Listener {
         null
     }
 
+    // Photos and files
+
+    @PluginMethod
+    fun savePhoto(call: PluginCall) = run(call, files) {
+        val p = call.data.optJSONObject("point")
+        fun real(k: String) = if (p == null || p.isNull(k)) null else p.getDouble(k)
+        val t = call.data.getLong("t")
+        val facts = PhotoFacts(t, real("lat"), real("lon"), real("altMsl"), real("speed"), real("heading"), if (p == null || p.isNull("t")) null else p.getLong("t"))
+        val journeyId = if (call.data.isNull("journeyId")) null else call.data.getString("journeyId")
+        JSObject().put("photo", photos.save(journeyId, picture(call, "clean"), picture(call, "stamped"), facts))
+    }
+
+    private fun picture(call: PluginCall, key: String): ByteArray = Base64.decode(call.data.getString(key), Base64.DEFAULT)
+
+    @PluginMethod
+    fun systemCamera(call: PluginCall) {
+        val file = cameraFile().apply { delete() }
+        val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, Shared.uri(context, file)).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        open(call, intent, "cameraClosed", "No camera app was found on this phone.")
+    }
+
+    private fun cameraFile() = File(context.cacheDir, "camera.jpg")
+
+    @ActivityCallback
+    fun cameraClosed(call: PluginCall?, result: ActivityResult) {
+        call ?: return
+        run(call, files) {
+            val file = cameraFile()
+            val jpeg = if (result.resultCode == Activity.RESULT_OK && file.length() > 0) Base64.encodeToString(file.readBytes(), Base64.NO_WRAP) else null
+            file.delete()
+            JSObject().put("jpeg", jpeg ?: JSONObject.NULL)
+        }
+    }
+
+    @PluginMethod
+    fun exportBackup(call: PluginCall) = run(call, files) {
+        val day = SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date())
+        val file = Shared.file(context, "GPS-Buddy-backup-$day.zip")
+        file.outputStream().use { Backup(engine.db, photos).write(it, call.getBoolean("photos", true) == true) }
+        Shared.json(context, file).put("inDownloads", Shared.toDownloads(context, file, "application/zip"))
+    }
+
+    @PluginMethod
+    fun importBackup(call: PluginCall) = open(call, Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), "backupChosen", "No file app was found on this phone.")
+
+    @ActivityCallback
+    fun backupChosen(call: PluginCall?, result: ActivityResult) {
+        call ?: return
+        val uri = result.data?.data
+        if (result.resultCode != Activity.RESULT_OK || uri == null) return call.resolve(JSObject().put("cancelled", true))
+        run(call, files) {
+            val temp = File(context.cacheDir, "restore.zip")
+            try {
+                Backup(engine.db, photos).read(checkNotNull(context.contentResolver.openInputStream(uri)) { "The file could not be opened." }, temp).json()
+            } finally {
+                temp.delete()
+            }
+        }
+    }
+
+    private fun open(call: PluginCall, intent: Intent, callback: String, missing: String) {
+        try {
+            startActivityForResult(call, intent, callback)
+        } catch (_: ActivityNotFoundException) {
+            call.reject(missing)
+        } catch (e: SecurityException) {
+            engine.log.error(call.methodName, e)
+            call.reject("Android did not allow this.")
+        }
+    }
+
+    @PluginMethod
+    fun saveText(call: PluginCall) = run(call, files) {
+        val file = Shared.file(context, call.getString("name") ?: "journey.txt")
+        file.writeText(call.getString("text") ?: "")
+        Shared.json(context, file)
+    }
+
+    @PluginMethod
+    fun saveImage(call: PluginCall) = run(call, files) {
+        val file = Shared.file(context, call.getString("name") ?: "picture.png")
+        file.writeBytes(picture(call, "base64"))
+        Shared.json(context, file)
+    }
+
+    @PluginMethod
+    fun shareFile(call: PluginCall) = onScreen(call) {
+        val uri = Uri.parse(call.getString("uri"))
+        val title = call.getString("title") ?: ""
+        val name = uri.lastPathSegment ?: ""
+        val type = when {
+            name.endsWith(".gpx") -> "application/gpx+xml"
+            name.endsWith(".zip") -> "application/zip"
+            else -> context.contentResolver.getType(uri) ?: "application/octet-stream"
+        }
+        val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, title).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        send.clipData = ClipData.newRawUri(title, uri)
+        activity.startActivity(Intent.createChooser(send, title))
+    }
+
     // Phone settings
 
     @PluginMethod
@@ -427,8 +550,8 @@ class RecorderPlugin : Plugin(), Engine.Listener {
     private fun js(o: JSONObject): JSObject = JSObject.fromJSONObject(o)
 
     /** Runs on a background thread. Returned objects go to the web app, exceptions become readable errors. */
-    private fun run(call: PluginCall, block: () -> JSONObject?) {
-        worker.execute {
+    private fun run(call: PluginCall, on: Executor = worker, block: () -> JSONObject?) {
+        on.execute {
             try {
                 val result = block()
                 if (result == null) call.resolve() else call.resolve(js(result))

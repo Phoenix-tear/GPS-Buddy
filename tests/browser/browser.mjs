@@ -18,7 +18,7 @@ export async function launch() {
   const executablePath = candidates.find((p) => p && fs.existsSync(p));
   if (!executablePath) throw new Error('No installed Edge or Chrome was found.');
   // SwiftShader draws WebGL in software, so 3D works without a graphics card.
-  const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+  const args = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   return chromium.launch({ executablePath, headless: true, args });
 }
 
@@ -38,8 +38,9 @@ export async function serve(dir) {
       }
       return res.writeHead(200, { 'Content-Type': t.type }).end(t.body);
     }
-    const file = path.join(root, name === '/' ? 'index.html' : name);
-    if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return res.writeHead(404).end();
+    // The world map that the GitHub build puts into the app (scripts/fetch-world.mjs).
+    const file = name.startsWith('/world-tiles/') ? path.join(path.resolve('android/app/src/main/assets'), name) : path.join(root, name === '/' ? 'index.html' : name);
+    if (name.includes('..') || !fs.existsSync(file)) return res.writeHead(404).end();
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] ?? 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });

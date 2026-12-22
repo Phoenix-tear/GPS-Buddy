@@ -32,13 +32,13 @@ export class MapView {
   private source: FrameSource | null = null;
   private mode: Mode = 'plane';
   private colorBy: ColorBy = 'altitude';
-  private camera: CameraMode = 'chase';
+  private camera: CameraMode = 'free';
   private wish: Wishes = { zoom: 0, bearing: 0 };
   private raf = 0;
   private lastFrame = 0;
   private idleFrames = 0;
   private lastPose = '';
-  private paused = false;
+  private covered = false;
   private readonly bearing = new Smooth(1.6, true);
   private readonly ground = new Smooth(0.8);
   private readonly pitch = new Smooth(0.6);
@@ -78,8 +78,13 @@ export class MapView {
     map.on('click', (e) => this.onTap?.({ lat: e.lngLat.lat, lon: ((((e.lngLat.lng + 180) % 360) + 360) % 360) - 180 }));
     this.scene.beforeDraw = null;
     this.watchGestures();
-    document.addEventListener('visibilitychange', () => this.setHidden(document.hidden));
-    window.addEventListener('online', () => ['satellite', 'terrain', 'vector'].forEach((s) => map.getSource(s) && map.refreshTiles(s)));
+    document.addEventListener('visibilitychange', () => this.setHidden(this.covered));
+    window.addEventListener('online', () => this.reloadTiles());
+  }
+
+  /** After the internet came back or was switched off, so that no old cut-outs stay. */
+  reloadTiles(): void {
+    for (const s of ['satellite', 'terrain', 'vector']) if (this.map?.getSource(s)) this.map.refreshTiles(s);
   }
 
   get ready(): boolean {
@@ -122,10 +127,13 @@ export class MapView {
     this.wake();
   }
 
+  private get paused(): boolean {
+    return this.covered || document.hidden;
+  }
   /** Covered by another screen, or the phone's screen is off: draw nothing at all. */
   setHidden(hidden: boolean): void {
-    this.paused = hidden;
-    if (hidden) {
+    this.covered = hidden;
+    if (this.paused) {
       cancelAnimationFrame(this.raf);
       this.raf = 0;
     } else this.wake();

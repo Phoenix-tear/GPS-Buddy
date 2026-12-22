@@ -30,14 +30,25 @@ export function distanceLeft(p: LatLon, destination: LatLon, route: readonly Lat
 }
 
 /** Null while standing or when the time left would not be believable. */
-export function secondsLeft(leftM: number, speeds: readonly (number | null)[]): number | null {
+export function secondsLeft(leftM: number, speeds: readonly (number | null)[], plane = false): number | null {
   const known = speeds.filter((s): s is number => s !== null);
   if (known.length === 0) return null;
   const mean = known.reduce((a, b) => a + b, 0) / known.length;
   if (mean < 0.8) return null;
-  const s = leftM / mean;
+  const s = plane ? flightSeconds(leftM, mean) : leftM / mean;
+  if (s === null) return null;
   return s < 3 * 86_400 ? s : null;
 }
+
+/** The speed of the moment is misleading in climb, so the way before the approach is counted at cruise speed or faster. Unknown while on the ground. */
+function flightSeconds(leftM: number, speed: number): number | null {
+  if (speed < 55) return null;
+  const far = Math.max(0, leftM - APPROACH_M);
+  return far / Math.max(speed, CRUISE_MPS) + (leftM - far) / (far > 0 ? APPROACH_MPS : speed);
+}
+const CRUISE_MPS = 215;
+const APPROACH_MPS = 120;
+const APPROACH_M = 100_000;
 
 export type Quality = 'none' | 'weak' | 'fair' | 'good';
 export function gpsQuality(p: Point | null, ageMs: number): Quality {

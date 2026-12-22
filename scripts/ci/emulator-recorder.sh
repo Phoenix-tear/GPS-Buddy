@@ -62,7 +62,11 @@ tasks() { adb shell dumpsys activity recents | grep -c "Task{.*$app"; }
 adb shell input keyevent KEYCODE_HOME; sleep 2
 adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; shot recorder-recents
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
-adb shell input swipe $((w / 2)) $((h / 2)) $((w / 2)) $((h / 20)) 150; sleep 3
+# The first touch may only close a one-time tip of Android.
+for _ in 1 2 3 4; do
+  adb shell input swipe $((w / 2)) $((h / 2)) $((w / 2)) $((h / 20)) 150; sleep 3
+  [ "$(tasks)" = 0 ] && break
+done
 [ "$(tasks)" = 0 ] || fail "swiping the app away did not remove it"
 grows "swiped away" 30
 

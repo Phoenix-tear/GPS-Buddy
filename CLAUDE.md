@@ -18,7 +18,7 @@
 ## Commands
 
 - `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`: independent, run them in parallel
-- `npm run test:browser`: needs `npm run build` first. Screenshots go to `tests/output/`. Open and look at them.
+- `npm run test:browser`: needs `npm run build` first. Single parts: `node tests/browser/run.mjs flight camera`. Screenshots go to `tests/output/`. Open and look at them.
 - `npx cap sync android`: copy the web build into the Android project
 - Android builds only on GitHub Actions: there is no Java or Android SDK on this PC.
 
@@ -39,7 +39,8 @@ Emulator screenshots are next to it as `emulator-*.png`: `git show origin/ci-log
 - `src/three`: 3D frame maths, trail, vehicles, the MapLibre layer. `src/map`: map setup.
 - `tests/proof`: map proof page. Build with `npx vite build --config tests/proof/vite.config.ts`, run with `node tests/browser/proof.mjs`.
 - `node tests/browser/sheet.mjs out.png 380 a.png b.png` joins screenshots, so several can be looked at in one image.
-- Planned folders: spec section P1
+- `src/app/live.ts`: the running journey. `src/app/store.ts`: settings and navigation. `src/camera`: camera and stamps.
+- `node tests/browser/look.mjs mumbai-goa light 20000 chase`: picture of one demo moment.
 
 ## Pitfalls
 
