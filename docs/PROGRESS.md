@@ -2,13 +2,13 @@
 
 ## Now
 
-Milestone 0, preflight. Do not start milestone 1 before the owner pastes the overnight goal.
+Preflight passed. Waiting for the owner to paste the overnight goal. Do not start milestone 1 before that.
 
 ## Next three steps
 
-1. Owner adds the two GitHub secrets.
-2. Confirm a green build signed with the real key, and check the release link.
-3. Wait for the overnight goal.
+1. Read the overnight goal and spec sections A, C, K, M and P.
+2. Split milestone 1 into sub-tasks here.
+3. Start milestone 1.
 
 ## Known problems
 
@@ -16,7 +16,7 @@ Milestone 0, preflight. Do not start milestone 1 before the owner pastes the ove
 
 ## Milestones
 
-- [ ] 0. Preflight
+- [x] 0. Preflight
   - [x] Folder, versions, git, remote
   - [x] Spec saved and headings compared
   - [x] Project files
@@ -24,7 +24,7 @@ Milestone 0, preflight. Do not start milestone 1 before the owner pastes the ove
   - [x] Signing key created
   - [x] Pushed to GitHub
   - [x] Secrets saved by the owner
-  - [ ] Green build with the real key, ci-logs readable, release link checked
+  - [x] Green build with the real key (build 4, v1.0.4), ci-logs readable, release link checked
   - [x] Browser test and screenshot checked
 - [ ] 1. Project skeleton, core logic with tests, design tokens, green signed build
 - [ ] 2. Map proof (section D), online and offline
