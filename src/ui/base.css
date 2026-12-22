@@ -1,0 +1,24 @@
+:root {
+  --bg: #07111f;
+  --line: #2b4a6b;
+  --text: #f2f7fc;
+  --muted: #a5b8cc;
+  --accent: #ffb238;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font-family: system-ui, Roboto, sans-serif; }
+.welcome {
+  min-height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+}
+.welcome-mark { width: 132px; fill: none; stroke: var(--line); stroke-width: 2; }
+.welcome-mark .route { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+h1 { margin: 12px 0 0; font-size: 2.2rem; letter-spacing: -0.02em; }
+p { margin: 0; max-width: 28ch; line-height: 1.5; color: var(--muted); }
+small { margin-top: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }

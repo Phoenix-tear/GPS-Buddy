@@ -1,0 +1,50 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.gradle/
+android/app/build/
+android/build/
+android/capacitor-cordova-android-plugins/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+android/.idea/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.tsbuildinfo
+.vite/
+coverage/
+
+# Machine-specific
+local.properties
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/
+
+# Signing: NEVER commit
+signing/
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.base64.txt
+
+# Logs and test output
+*.log
+logs/
+test-results/
+tests/output/
+*.mp4
+*.webm
+*.y4m
+*.mjpeg

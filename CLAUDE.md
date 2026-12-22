@@ -1,0 +1,43 @@
+# GPS Buddy
+
+3D travel GPS app for Android: Capacitor, React, TypeScript, MapLibre, Three.js, and a Kotlin plugin called Recorder.
+
+**Source of truth: `docs/SPEC-*.md`.** After every compaction or interruption, and at the start of every milestone, read this file,
+`docs/PROGRESS.md` and the matching spec section, run `git status` and `git log --oneline -15`, then continue. Never restart finished work.
+
+## Rules
+
+- Never ask questions during the unattended run. Decide, note it in `docs/DECISIONS.md`, continue. Blocked items go in `docs/BLOCKED.md`.
+- The repository is public. Never commit keys, passwords, personal data or real locations. Look at the staged files before each commit.
+- Never open, print or commit the contents of `signing/`. Never create a second key.
+- No force push, `git reset --hard`, `git clean`, installers or global settings changes.
+- Never claim something works without running it. Never weaken a test.
+- Keep `docs/PROGRESS.md` current. Commit and push every 30 to 60 minutes, directly to `main`, with plain git.
+- Slow commands: run independent checks at the same time in one call. Measuring scripts should finish in about a minute.
+
+## Commands
+
+- `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`: independent, run them in parallel
+- `npm run test:browser`: needs `npm run build` first. Screenshots go to `tests/output/`. Open and look at them.
+- `npx cap sync android`: copy the web build into the Android project
+- Android builds only on GitHub Actions: there is no Java or Android SDK on this PC.
+
+Read a build result about once a minute, in the background, for up to 45 minutes:
+
+    git fetch origin ci-logs
+    git show origin/ci-logs:<commit sha>/status.json    # log.txt next to it has the failed step
+
+## Structure
+
+- `app.config.json`: app name and ID, the only place to change them
+- `src/app` screens, `src/core` pure tested logic, `src/ui` styles, `tests/browser` browser tests
+- `android/app/src/main/kotlin`: Kotlin code. `android/app/src/test/kotlin`: its unit tests.
+- `scripts/ci`: scripts used by `.github/workflows/build.yml`
+- Planned folders: spec section P1
+
+## Pitfalls
+
+- TypeScript stays on 6.0 until typescript-eslint supports 7.
+- Release builds are shrunk (`minifyEnabled`), so test the release APK, not only debug.
+- `docs/SIGNING.md` must contain exactly one 64-character hex string: the build reads the fingerprint from it.
+- `docs/RELEASE_NOTES.md` is published with every release. Update it with each milestone.
