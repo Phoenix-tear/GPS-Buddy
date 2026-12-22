@@ -23,7 +23,7 @@ Milestone 0, preflight. Do not start milestone 1 before the owner pastes the ove
   - [x] Minimal app and workflow written
   - [x] Signing key created
   - [x] Pushed to GitHub
-  - [ ] Secrets saved by the owner
+  - [x] Secrets saved by the owner
   - [ ] Green build with the real key, ci-logs readable, release link checked
   - [x] Browser test and screenshot checked
 - [ ] 1. Project skeleton, core logic with tests, design tokens, green signed build
