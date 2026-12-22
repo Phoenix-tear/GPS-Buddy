@@ -8,5 +8,6 @@ export default ts.config(
   js.configs.recommended,
   ...ts.configs.recommended,
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
+  { rules: { '@typescript-eslint/no-unused-vars': ['error', { varsIgnorePattern: '^_', argsIgnorePattern: '^_' }] } },
   { files: ['src/**/*.{ts,tsx}'], plugins: { 'react-hooks': hooks }, rules: hooks.configs.recommended.rules },
 );

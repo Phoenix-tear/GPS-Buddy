@@ -17,3 +17,7 @@ One line each: decision, then reason.
 - The vehicle clears the depth buffer before it is drawn: enlarged on screen, it would otherwise sink into the ground.
 - Licences checked on 2026-12-23. Satellite: s2cloudless_3857 is the 2016 layer, CC BY 4.0 (from the server's own capabilities file). Terrain: free with the credits in joerd's attribution.md. OpenFreeMap: offline downloads of at most 3,000 tiles and 50 MB with 4 parallel requests, credits required.
 - No OpenFreeMap tiles are fetched during the GitHub build: its terms forbid automated collection except for downloads that a user starts. The world map in the app uses Natural Earth (public domain) for borders and labels.
+- The emulator recorder test uses the release APK. It puts an unfinished journey into the database as root and uses the app's own "Tap to continue" path. So no test code is in the app.
+- Deleted journeys stay hidden in the database for 30 days, then they are removed. That makes undo safe.
+- After a pause or a phone restart the stored monotonic clock continues with an offset, so durations stay correct.
+- A demo that is interrupted is finished with what it has. Only real journeys can continue.

@@ -132,7 +132,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: bash scripts/ci/emulator-test.sh
+          script: bash scripts/ci/emulator-test.sh && bash scripts/ci/emulator-recorder.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:

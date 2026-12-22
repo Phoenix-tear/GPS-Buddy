@@ -4,6 +4,7 @@ import type { LatLon } from '../core/geo';
 import type { Mode, Point, RawFix } from '../core/model';
 import type { Stats } from '../core/stats';
 import type { Detail, Source } from '../core/tiles';
+import type { UnitSystem } from '../core/units';
 
 export interface Place extends LatLon {
   name: string;
@@ -130,6 +131,8 @@ export interface GpsStatus {
   /** How long the search without a position has lasted. */
   searchingMs: number;
   pressure: number | null;
+  /** Where the phone is, also when nothing is recorded. */
+  position: (LatLon & { hAcc: number | null }) | null;
 }
 
 /** Tiles of one source and zoom: x and y one after the other. */
@@ -254,6 +257,8 @@ export interface Recorder {
   verifyRegion(o: { id: string }): Promise<{ region: Region; missing: number }>;
   listRegions(): Promise<{ regions: Region[] }>;
   storageInfo(): Promise<StorageInfo>;
+  /** One map tile: from a saved map, the cache, or the internet if allowed. Null when none of them has it. */
+  getTile(o: { source: Source; z: number; x: number; y: number; network: boolean }): Promise<ArrayBuffer | null>;
   clearCache(): Promise<void>;
 
   savePhoto(o: PhotoInput): Promise<{ photo: Photo }>;
@@ -269,14 +274,11 @@ export interface Recorder {
   openAppSettings(): Promise<void>;
   openLocationSettings(): Promise<void>;
   deviceInfo(): Promise<{ manufacturer: string; model: string; android: string; version: string; batteryUnrestricted: boolean }>;
+  /** Used by the notification, which works without the web view. */
+  setUnits(o: { units: UnitSystem }): Promise<void>;
   keepScreenOn(o: { on: boolean }): Promise<void>;
   /** 0 to 1, or -1 for the phone's own brightness. */
   setBrightness(o: { value: number }): Promise<void>;
 
   addListener<K extends keyof RecorderEvents>(name: K, fn: (e: RecorderEvents[K]) => void): Promise<{ remove(): Promise<void> }>;
-}
-
-/** Address of a map tile. In the app, Kotlin answers it. In browser tests, the test server does. */
-export function tileUrl(source: Source, z: number, x: number, y: number, network: boolean): string {
-  return `/tiles/${source}/${z}/${x}/${y}${network ? '' : '?net=0'}`;
 }

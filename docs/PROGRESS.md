@@ -6,9 +6,9 @@ Milestone 3: recorder plugin.
 
 ## Next three steps
 
-1. Write src/recorder/types.ts, then the browser mock.
-2. Demo journeys in src/sim.
-3. The Kotlin side.
+1. Green build with the Kotlin recorder, emulator recorder test looked at.
+2. Tile server and downloader in Kotlin (section F).
+3. World tiles script, map style, tile protocol with cut-outs.
 
 ## Known problems
 
@@ -36,9 +36,9 @@ None.
   - [x] Proof page with globe, terrain, satellite, plane at 11,000 m, trail and curtain
   - [x] Same views with the network blocked: no errors, no missing tiles
 - [ ] 3. Recorder plugin, database, recovery, browser mock, demo journeys
-  - [ ] TypeScript interface for the plugin
-  - [ ] Browser mock with the same interface
-  - [ ] Demo journeys
+  - [x] TypeScript interface for the plugin
+  - [x] Browser mock with the same interface
+  - [x] Demo journeys
   - [ ] Kotlin: filter, statistics, geoid with shared test vectors
   - [ ] Kotlin: database with versioned upgrades
   - [ ] Kotlin: foreground service, notification, wake lock, recovery
