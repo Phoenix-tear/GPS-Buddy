@@ -36,6 +36,9 @@ Emulator screenshots are next to it as `emulator-*.png`: `git show origin/ci-log
 - `src/app` screens, `src/core` pure tested logic, `src/ui` styles, `tests/browser` browser tests
 - `android/app/src/main/kotlin`: Kotlin code. `android/app/src/test/kotlin`: its unit tests.
 - `scripts/ci`: scripts used by `.github/workflows/build.yml`
+- `src/three`: 3D frame maths, trail, vehicles, the MapLibre layer. `src/map`: map setup.
+- `tests/proof`: map proof page. Build with `npx vite build --config tests/proof/vite.config.ts`, run with `node tests/browser/proof.mjs`.
+- `node tests/browser/sheet.mjs out.png 380 a.png b.png` joins screenshots, so several can be looked at in one image.
 - Planned folders: spec section P1
 
 ## Pitfalls

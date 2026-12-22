@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { tile } from './tiles.mjs';
 
 const candidates = [
   process.env.BROWSER_PATH,
@@ -24,14 +25,24 @@ export async function launch() {
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 
 export async function serve(dir) {
+  const state = { online: true, missing: 0 };
   const root = path.resolve(dir);
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (name.startsWith('/tiles/')) {
+      const [, , source, z, x, y] = name.split('/');
+      const t = await tile(source, z, x, y, state.online);
+      if (!t) {
+        state.missing++;
+        return res.writeHead(404).end();
+      }
+      return res.writeHead(200, { 'Content-Type': t.type }).end(t.body);
+    }
     const file = path.join(root, name === '/' ? 'index.html' : name);
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return res.writeHead(404).end();
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] ?? 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
-  return { url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() };
+  return { state, url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() };
 }

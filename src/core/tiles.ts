@@ -80,7 +80,7 @@ export interface Strip {
 }
 
 /** Zoom 0 to this is part of the app itself (see scripts/fetch-world.mjs), so it is not downloaded again. */
-export const BUNDLED_ZOOM: Record<Source, number> = { satellite: 5, terrain: 5, vector: 4 };
+export const BUNDLED_ZOOM: Record<Source, number> = { satellite: 5, terrain: 5, vector: -1 };
 
 const KM = 1000;
 

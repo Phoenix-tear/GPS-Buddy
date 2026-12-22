@@ -12,3 +12,8 @@ One line each: decision, then reason.
 - Signing key made with the OpenSSL that comes with Git for Windows: Java is not on this PC and no extra library is needed.
 - Both signing secrets missing means a test build, only one missing means a failed build: a half-finished setup should be noticed.
 - `docs/SPEC-1.md` was copied by a script from the original message, not retyped.
+- Map projection is always "vertical-perspective" instead of "globe": "globe" changes to a flat map when zoomed in, and the 3D layer would need two kinds of maths. One sphere at every zoom keeps the plane, the trail and the ground together.
+- Each trail piece and each vehicle has its own origin, and matrices are multiplied in 64 bits: this removes shaking.
+- The vehicle clears the depth buffer before it is drawn: enlarged on screen, it would otherwise sink into the ground.
+- Licences checked on 2026-12-23. Satellite: s2cloudless_3857 is the 2016 layer, CC BY 4.0 (from the server's own capabilities file). Terrain: free with the credits in joerd's attribution.md. OpenFreeMap: offline downloads of at most 3,000 tiles and 50 MB with 4 parallel requests, credits required.
+- No OpenFreeMap tiles are fetched during the GitHub build: its terms forbid automated collection except for downloads that a user starts. The world map in the app uses Natural Earth (public domain) for borders and labels.
