@@ -25,6 +25,9 @@ import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
 import com.phoenixtear.gpsbuddy.core.Point
 import com.phoenixtear.gpsbuddy.core.RawFix
+import com.phoenixtear.gpsbuddy.maps.DownloadService
+import com.phoenixtear.gpsbuddy.maps.TileClient
+import com.phoenixtear.gpsbuddy.maps.TileStore
 import com.phoenixtear.gpsbuddy.record.Engine
 import com.phoenixtear.gpsbuddy.record.GpsSource
 import com.phoenixtear.gpsbuddy.record.NotificationText
@@ -52,6 +55,8 @@ class RecorderPlugin : Plugin(), Engine.Listener {
     private var watching = false
     private var watchedFix: RawFix? = null
     private var lastStatusAt = 0L
+    private lateinit var tiles: TileStore
+    private val onProgress: (JSONObject) -> Unit = { if (visible) notifyListeners("downloadProgress", js(it)) }
 
     @Volatile
     private var visible = true
@@ -62,6 +67,9 @@ class RecorderPlugin : Plugin(), Engine.Listener {
         gpsThread = HandlerThread("gps-watch").apply { start() }
         RecorderService.createChannel(context)
         RecorderService.status = ::gpsChanged
+        tiles = TileStore.get(context)
+        DownloadService.downloader(context).addListener(onProgress)
+        bridge.webViewClient = TileClient(bridge, tiles) { null }
     }
 
     override fun handleOnResume() {
@@ -79,6 +87,7 @@ class RecorderPlugin : Plugin(), Engine.Listener {
     override fun handleOnDestroy() {
         engine.removeListener(this)
         RecorderService.status = null
+        DownloadService.downloader(context).removeListener(onProgress)
         watcher?.stop()
         gpsThread.quitSafely()
         worker.shutdown()
@@ -264,6 +273,72 @@ class RecorderPlugin : Plugin(), Engine.Listener {
     @PluginMethod
     fun restoreJourney(call: PluginCall) = run(call) {
         engine.db.setDeleted(id(call), null)
+        null
+    }
+
+    // Offline maps
+
+    @PluginMethod
+    fun estimateRegion(call: PluginCall) = run(call) { tiles.estimate(call.data.getJSONArray("parts")) }
+
+    @PluginMethod
+    fun createRegion(call: PluginCall) = run(call) { region(tiles.db.createRegion(call.data)) }
+
+    private fun region(id: String): JSONObject = JSObject().put("region", tiles.db.region(id))
+
+    @PluginMethod
+    fun downloadRegion(call: PluginCall) = run(call) {
+        val id = id(call)
+        val other = DownloadService.downloader(context).current
+        if (other != id) {
+            tiles.db.set(id, "wifi_only" to (call.getBoolean("wifiOnly", true) == true), "status" to "waiting", "message" to if (other == null) "" else "Waiting for another download.")
+            DownloadService.start(context, id)
+        }
+        region(id)
+    }
+
+    @PluginMethod
+    fun resumeDownload(call: PluginCall) = downloadRegion(call)
+
+    @PluginMethod
+    fun pauseDownload(call: PluginCall) = run(call) {
+        DownloadService.downloader(context).pause(id(call))
+        region(id(call))
+    }
+
+    @PluginMethod
+    fun deleteRegion(call: PluginCall) = run(call) {
+        DownloadService.downloader(context).pause(id(call))
+        tiles.deleteRegion(id(call))
+        null
+    }
+
+    @PluginMethod
+    fun verifyRegion(call: PluginCall) = run(call) {
+        val missing = tiles.verify(id(call))
+        JSObject().put("region", tiles.db.region(id(call))).put("missing", missing)
+    }
+
+    @PluginMethod
+    fun listRegions(call: PluginCall) = run(call) {
+        val running = DownloadService.downloader(context).current
+        val regions = tiles.db.regions()
+        // The process was closed during a download. It continues when the user wants.
+        for (i in 0 until regions.length()) regions.getJSONObject(i).let { r ->
+            if (running == null && r.getString("status") in setOf("downloading", "waiting")) {
+                tiles.db.set(r.getString("id"), "status" to "paused", "message" to "")
+                r.put("status", "paused").put("message", "")
+            }
+        }
+        JSObject().put("regions", regions)
+    }
+
+    @PluginMethod
+    fun storageInfo(call: PluginCall) = run(call) { tiles.storage(context.getDatabasePath(RecorderDb.NAME).length()) }
+
+    @PluginMethod
+    fun clearCache(call: PluginCall) = run(call) {
+        tiles.clearCache()
         null
     }
 

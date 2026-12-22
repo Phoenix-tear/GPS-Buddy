@@ -2,6 +2,8 @@
 <resources>
     <string name="notification_channel">Recording</string>
     <string name="notification_channel_ask">Recording needs a tap</string>
+    <string name="notification_channel_download">Map downloads</string>
+    <string name="downloading_map">Downloading a map</string>
     <string name="recording">Recording your journey</string>
     <string name="recording_paused">Recording paused</string>
     <string name="tap_to_continue">Tap to continue your journey.</string>

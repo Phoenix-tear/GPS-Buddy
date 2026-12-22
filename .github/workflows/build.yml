@@ -77,6 +77,23 @@ jobs:
         with:
           name: web
           path: dist
+      # The low-detail world map inside the app. Cached, so the free map servers are asked only once.
+      - name: World map from cache
+        id: world
+        uses: actions/cache/restore@v6
+        with:
+          path: android/app/src/main/assets/world-tiles
+          key: world-${{ hashFiles('scripts/fetch-world.mjs') }}
+      - name: Download world map
+        if: steps.world.outputs.cache-hit != 'true'
+        timeout-minutes: 20
+        run: node scripts/fetch-world.mjs
+      - name: Keep world map
+        if: steps.world.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: android/app/src/main/assets/world-tiles
+          key: world-${{ hashFiles('scripts/fetch-world.mjs') }}
       - name: Copy web app into Android
         run: npx --no-install cap sync android
       - name: Prepare signing key

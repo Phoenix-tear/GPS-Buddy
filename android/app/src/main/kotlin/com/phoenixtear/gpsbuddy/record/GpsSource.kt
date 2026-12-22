@@ -27,7 +27,7 @@ import com.phoenixtear.gpsbuddy.core.RawFix
 class GpsSource(private val context: Context, private val handler: Handler, private val onFix: (RawFix) -> Unit, private val onStatus: () -> Unit) {
     private val location = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-    private val converter = if (Build.VERSION.SDK_INT >= 34) AltitudeConverter() else null
+    private val converter: AltitudeConverter? = if (Build.VERSION.SDK_INT >= 34) AltitudeConverter() else null
     private val geoid by lazy { Geoid(context.assets.open("geoid.bin")) }
     private var nmeaSeparation: Double? = null
     private var nmeaAt = 0L
@@ -127,8 +127,8 @@ class GpsSource(private val context: Context, private val handler: Handler, priv
     /** GPS altitude is measured from an ellipsoid, up to about 100 m away from sea level. Three ways to correct it, best first. */
     private fun seaLevelAltitude(l: Location): Double? {
         if (!l.hasAltitude()) return null
-        if (Build.VERSION.SDK_INT >= 34 && converter != null) {
-            if (!l.hasMslAltitude()) runCatching { converter.addMslAltitudeToLocation(context, l) }
+        if (Build.VERSION.SDK_INT >= 34) {
+            if (!l.hasMslAltitude()) runCatching { converter!!.addMslAltitudeToLocation(context, l) }
             if (l.hasMslAltitude()) return l.mslAltitudeMeters
         }
         val separation = nmeaSeparation?.takeIf { SystemClock.elapsedRealtime() - nmeaAt < 600_000 }
