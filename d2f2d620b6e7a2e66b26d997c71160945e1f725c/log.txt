@@ -1,0 +1,124 @@
+2026-12-22T21:19:45.0020618Z Using the real signing key.
+2026-12-22T21:19:45.0059105Z ##[group]Run bash ./gradlew --console=plain :app:testDebugUnitTest
+2026-12-22T21:19:45.0059657Z [36;1mbash ./gradlew --console=plain :app:testDebugUnitTest[0m
+2026-12-22T21:19:45.0102025Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T21:19:45.0102401Z env:
+2026-12-22T21:19:45.0102631Z   APP_VERSION: 1.0.10
+2026-12-22T21:19:45.0103295Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T21:19:45.0103834Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T21:19:45.0104257Z   MAVEN_ARGS: -ntp
+2026-12-22T21:19:45.0104504Z ##[endgroup]
+2026-12-22T21:19:47.0361337Z 
+2026-12-22T21:19:47.0363322Z Welcome to Gradle 9.8.2!
+2026-12-22T21:19:47.0364046Z 
+2026-12-22T21:19:47.0365077Z Here are the highlights of this release:
+2026-12-22T21:19:47.0378019Z  - Java 27 support
+2026-12-22T21:19:47.0378510Z  - Maven mirror settings reuse
+2026-12-22T21:19:47.0379281Z  - Linked problem locations in build output
+2026-12-22T21:19:47.0379700Z 
+2026-12-22T21:19:47.0380174Z For more details see https://docs.gradle.org/9.8.2/release-notes.html
+2026-12-22T21:19:47.0380658Z 
+2026-12-22T21:19:47.6359266Z Starting a Gradle Daemon (subsequent builds will be faster)
+2026-12-22T21:20:23.4428528Z > Task :app:preBuild UP-TO-DATE
+2026-12-22T21:20:23.4431555Z > Task :app:preDebugBuild UP-TO-DATE
+2026-12-22T21:20:23.5400411Z > Task :app:generateDebugResources
+2026-12-22T21:20:23.7396271Z > Task :app:packageDebugResources
+2026-12-22T21:20:23.7423835Z > Task :capacitor-android:preBuild UP-TO-DATE
+2026-12-22T21:20:23.7424666Z > Task :capacitor-android:preDebugBuild UP-TO-DATE
+2026-12-22T21:20:23.7425564Z > Task :capacitor-android:processDebugNavigationResources
+2026-12-22T21:20:27.9356922Z > Task :app:processDebugNavigationResources
+2026-12-22T21:20:32.3376862Z > Task :capacitor-android:generateDebugResources
+2026-12-22T21:20:32.3403875Z > Task :capacitor-android:packageDebugResources
+2026-12-22T21:20:32.3432064Z > Task :app:javaPreCompileDebug
+2026-12-22T21:20:32.3463476Z > Task :capacitor-android:javaPreCompileDebug
+2026-12-22T21:20:32.4394027Z > Task :capacitor-android:writeDebugAarMetadata
+2026-12-22T21:20:32.4396816Z > Task :app:mapDebugSourceSetPaths
+2026-12-22T21:20:32.4426595Z > Task :app:parseDebugLocalResources
+2026-12-22T21:20:32.4461335Z > Task :capacitor-android:parseDebugLocalResources
+2026-12-22T21:20:32.6356970Z > Task :app:checkDebugAarMetadata
+2026-12-22T21:20:32.6357830Z > Task :capacitor-android:generateDebugRFile
+2026-12-22T21:20:32.6360129Z > Task :app:generateDebugRFile
+2026-12-22T21:20:32.8358149Z > Task :app:compileDebugNavigationResources
+2026-12-22T21:20:32.8359578Z > Task :capacitor-android:compileDebugKotlin NO-SOURCE
+2026-12-22T21:20:40.9373381Z 
+2026-12-22T21:20:40.9385624Z Note: Some input files use unchecked or unsafe operations.
+2026-12-22T21:20:40.9386600Z > Task :capacitor-android:compileDebugJavaWithJavac
+2026-12-22T21:20:40.9403735Z Note: Recompile with -Xlint:unchecked for details.
+2026-12-22T21:20:43.4356008Z 
+2026-12-22T21:20:43.4388199Z > Task :capacitor-android:bundleLibCompileToJarDebug
+2026-12-22T21:20:44.8356787Z > Task :app:mergeDebugResources
+2026-12-22T21:20:50.7357018Z > Task :app:createDebugCompatibleScreenManifests
+2026-12-22T21:20:50.8374129Z > Task :app:extractDeepLinksDebug
+2026-12-22T21:20:50.8403616Z > Task :capacitor-android:extractDeepLinksDebug
+2026-12-22T21:20:50.8433568Z > Task :capacitor-android:mapDebugSourceSetPaths
+2026-12-22T21:20:50.8463350Z > Task :app:preDebugUnitTestBuild UP-TO-DATE
+2026-12-22T21:20:50.8464323Z > Task :app:javaPreCompileDebugUnitTest
+2026-12-22T21:20:50.8493405Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-22T21:20:50.8504138Z > Task :capacitor-android:generateDebugAssets UP-TO-DATE
+2026-12-22T21:20:50.9397386Z > Task :capacitor-android:compileDebugLibraryResources
+2026-12-22T21:20:51.0360343Z > Task :capacitor-android:processDebugManifest
+2026-12-22T21:20:51.0417544Z > Task :capacitor-android:mergeDebugAssets
+2026-12-22T21:20:51.3374682Z > Task :app:processDebugMainManifest
+2026-12-22T21:20:51.5389105Z > Task :app:processDebugManifest
+2026-12-22T21:20:53.3364254Z > Task :app:mergeDebugAssets
+2026-12-22T21:20:55.0365024Z > Task :app:mergeDebugUnitTestManifest
+2026-12-22T21:20:55.1368455Z > Task :app:processDebugUnitTestManifest
+2026-12-22T21:20:55.1473986Z > Task :app:processDebugManifestForPackage
+2026-12-22T21:20:55.1510905Z > Task :capacitor-android:bundleLibRuntimeToJarDebug
+2026-12-22T21:20:55.8364561Z > Task :capacitor-android:processDebugJavaRes
+2026-12-22T21:20:56.4364137Z > Task :app:processDebugResources
+2026-12-22T21:20:56.8384363Z > Task :app:packageDebugUnitTestForUnitTest
+2026-12-22T21:20:56.9357593Z > Task :app:generateDebugUnitTestConfig
+2026-12-22T21:21:07.7373317Z 
+2026-12-22T21:21:07.7417385Z > Task :app:compileDebugKotlin
+2026-12-22T21:21:07.7433522Z w: file:///home/runner/work/GPS-Buddy/GPS-Buddy/android/app/src/main/kotlin/com/phoenixtear/gpsbuddy/core/MotionInterval.kt:20:34 Condition is always 'true'.
+2026-12-22T21:21:07.7442569Z w: file:///home/runner/work/GPS-Buddy/GPS-Buddy/android/app/src/main/kotlin/com/phoenixtear/gpsbuddy/maps/TileStore.kt:65:63 'val id: Long' is deprecated. Deprecated in Java.
+2026-12-22T21:21:07.7453454Z 
+2026-12-22T21:21:07.7454070Z > Task :app:compileDebugJavaWithJavac NO-SOURCE
+2026-12-22T21:21:07.7455213Z > Task :app:processDebugJavaRes
+2026-12-22T21:21:07.7456536Z > Task :app:bundleDebugClassesToCompileJar
+2026-12-22T21:21:07.7457712Z > Task :app:bundleDebugClassesToRuntimeJar
+2026-12-22T21:21:11.4367592Z > Task :app:compileDebugUnitTestKotlin
+2026-12-22T21:21:11.4384044Z > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+2026-12-22T21:21:11.4384967Z > Task :app:processDebugUnitTestJavaRes
+2026-12-22T21:21:30.7360353Z 
+2026-12-22T21:21:30.7387231Z > Task :app:testDebugUnitTest
+2026-12-22T21:21:30.7407559Z 
+2026-12-22T21:21:30.7408450Z MapsTest > respectsTheLimitsOfOpenFreeMap FAILED
+2026-12-22T21:21:30.7409536Z     java.lang.AssertionError at MapsTest.kt:187
+2026-12-22T21:21:31.1363569Z 
+2026-12-22T21:21:31.1364901Z 30 tests completed, 1 failed
+2026-12-22T21:21:31.3363100Z 
+2026-12-22T21:21:31.3363145Z 
+2026-12-22T21:21:31.3383804Z FAILURE: Build failed with an exception.
+2026-12-22T21:21:31.3384283Z 
+2026-12-22T21:21:31.3384508Z * What went wrong:
+2026-12-22T21:21:31.3385167Z Execution failed for task ':app:testDebugUnitTest'.
+2026-12-22T21:21:31.3386796Z > There were failing tests. See the report at: file:///home/runner/work/GPS-Buddy/GPS-Buddy/android/app/build/reports/tests/testDebugUnitTest/index.html
+2026-12-22T21:21:31.3387878Z 
+2026-12-22T21:21:31.3388049Z * Try:
+2026-12-22T21:21:31.3388853Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-22T21:21:31.3389471Z 
+2026-12-22T21:21:31.3389830Z > Task :app:testDebugUnitTest FAILED
+2026-12-22T21:21:31.3390197Z 
+2026-12-22T21:21:31.3391317Z [Incubating] Problems report is available at: file:///home/runner/work/GPS-Buddy/GPS-Buddy/android/build/reports/problems/problems-report.html
+2026-12-22T21:21:31.3392355Z 
+2026-12-22T21:21:31.3393223Z Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+2026-12-22T21:21:31.3393904Z 
+2026-12-22T21:21:31.3394967Z You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+2026-12-22T21:21:31.3395927Z 
+2026-12-22T21:21:31.3397179Z For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+2026-12-22T21:21:31.3398536Z 45 actionable tasks: 45 executed
+2026-12-22T21:21:31.3405383Z BUILD FAILED in 1m 46s
+2026-12-22T21:21:31.8024900Z ##[error]Process completed with exit code 1.
+2026-12-22T21:21:31.8088704Z ##[group]Run rm -f "$RUNNER_TEMP/signing.p12"
+2026-12-22T21:21:31.8089138Z [36;1mrm -f "$RUNNER_TEMP/signing.p12"[0m
+2026-12-22T21:21:31.8132049Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T21:21:31.8132660Z env:
+2026-12-22T21:21:31.8133253Z   APP_VERSION: 1.0.10
+2026-12-22T21:21:31.8133830Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T21:21:31.8134564Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T21:21:31.8151787Z   MAVEN_ARGS: -ntp
+2026-12-22T21:21:31.8152279Z ##[endgroup]
+2026-12-22T21:21:31.8353576Z Post job cleanup.
+2026-12-22T21:21:31.9263463Z Post job cleanup.
