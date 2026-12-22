@@ -1,0 +1,60 @@
+2026-12-22T20:24:42.7372658Z Signing secrets are missing. Using a temporary key, so this is only a TEST BUILD.
+2026-12-22T20:24:42.7425968Z ##[group]Run bash ./gradlew --no-daemon --console=plain :app:testReleaseUnitTest
+2026-12-22T20:24:42.7426491Z [36;1mbash ./gradlew --no-daemon --console=plain :app:testReleaseUnitTest[0m
+2026-12-22T20:24:42.7451647Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T20:24:42.7451961Z env:
+2026-12-22T20:24:42.7452244Z   APP_VERSION: 1.0.1
+2026-12-22T20:24:42.7452584Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T20:24:42.7453028Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T20:24:42.7453369Z   MAVEN_ARGS: -ntp
+2026-12-22T20:24:42.7453599Z ##[endgroup]
+2026-12-22T20:24:42.8737827Z Fetching distribution.
+2026-12-22T20:24:42.8738686Z Downloading https://services.gradle.org/distributions/gradle-9.8.2-all.zip
+2026-12-22T20:24:45.5971657Z .........................10%.........................20%.........................30%.........................40%..........................50%.........................60%.........................70%.........................80%..........................90%.........................100%
+2026-12-22T20:24:48.7216727Z 
+2026-12-22T20:24:48.7224328Z Welcome to Gradle 9.8.2!
+2026-12-22T20:24:48.7224689Z 
+2026-12-22T20:24:48.7225034Z Here are the highlights of this release:
+2026-12-22T20:24:48.7225521Z  - Java 27 support
+2026-12-22T20:24:48.7225861Z  - Maven mirror settings reuse
+2026-12-22T20:24:48.7226266Z  - Linked problem locations in build output
+2026-12-22T20:24:48.7226550Z 
+2026-12-22T20:24:48.7226932Z For more details see https://docs.gradle.org/9.8.2/release-notes.html
+2026-12-22T20:24:48.7227233Z 
+2026-12-22T20:24:48.8312392Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-22T20:24:49.8214889Z Daemon will be stopped at the end of the build 
+2026-12-22T20:25:14.7213122Z 
+2026-12-22T20:25:14.7221620Z [Incubating] Problems report is available at: file:///home/runner/work/GPS-Buddy/GPS-Buddy/android/build/reports/problems/problems-report.html
+2026-12-22T20:25:14.8225368Z 
+2026-12-22T20:25:14.8225439Z 
+2026-12-22T20:25:14.8226783Z FAILURE: Build failed with an exception.
+2026-12-22T20:25:14.8227379Z 
+2026-12-22T20:25:14.8227633Z * What went wrong:
+2026-12-22T20:25:14.8228105Z Selection failed
+2026-12-22T20:25:14.8232616Z   Cannot locate tasks that match ':app:testReleaseUnitTest' as task 'testReleaseUnitTest' not found in project ':app'.
+2026-12-22T20:25:14.8233178Z 
+2026-12-22T20:25:14.8233378Z * Try:
+2026-12-22T20:25:14.8233824Z > Run gradlew tasks to get a list of available tasks.
+2026-12-22T20:25:14.8234895Z > For more on name expansion, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:name_abbreviation in the Gradle documentation.
+2026-12-22T20:25:14.8235873Z > Run with --stacktrace option to get the stack trace.
+2026-12-22T20:25:14.8236540Z > Run with --info or --debug option to get more log output.
+2026-12-22T20:25:14.8237245Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-22T20:25:14.8237864Z > Get more help at https://help.gradle.org.
+2026-12-22T20:25:14.8238168Z 
+2026-12-22T20:25:14.8238341Z BUILD FAILED in 31s
+2026-12-22T20:25:14.8252134Z Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+2026-12-22T20:25:14.8264750Z 
+2026-12-22T20:25:14.8265971Z You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+2026-12-22T20:25:14.8266385Z 
+2026-12-22T20:25:14.8266927Z For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+2026-12-22T20:25:14.9255608Z ##[error]Process completed with exit code 1.
+2026-12-22T20:25:14.9354888Z ##[group]Run rm -f "$RUNNER_TEMP/signing.p12"
+2026-12-22T20:25:14.9355273Z [36;1mrm -f "$RUNNER_TEMP/signing.p12"[0m
+2026-12-22T20:25:14.9379598Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T20:25:14.9379966Z env:
+2026-12-22T20:25:14.9380248Z   APP_VERSION: 1.0.1
+2026-12-22T20:25:14.9380561Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T20:25:14.9381005Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T20:25:14.9381324Z   MAVEN_ARGS: -ntp
+2026-12-22T20:25:14.9381575Z ##[endgroup]
+2026-12-22T20:25:14.9533671Z Post job cleanup.

@@ -1,0 +1,17 @@
+{
+  "sha": "03a4cab296933d3bbce77f939daa32615937a05f",
+  "branch": "main",
+  "run": 1,
+  "attempt": 1,
+  "result": "failure",
+  "failedStep": "Android > Kotlin unit tests",
+  "jobs": {
+    "checks": "success",
+    "android": "failure",
+    "emulator": "skipped",
+    "release": "skipped"
+  },
+  "emulator": "skipped",
+  "signedWithRealKey": false,
+  "release": null
+}
