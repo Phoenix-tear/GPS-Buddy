@@ -22,10 +22,10 @@ None.
   - [x] Project files
   - [x] Minimal app and workflow written
   - [x] Signing key created
-  - [ ] Pushed to GitHub
+  - [x] Pushed to GitHub
   - [ ] Secrets saved by the owner
   - [ ] Green build with the real key, ci-logs readable, release link checked
-  - [ ] Browser test and screenshot checked
+  - [x] Browser test and screenshot checked
 - [ ] 1. Project skeleton, core logic with tests, design tokens, green signed build
 - [ ] 2. Map proof (section D), online and offline
 - [ ] 3. Recorder plugin, database, recovery, browser mock, demo journeys

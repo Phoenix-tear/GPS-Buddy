@@ -37,6 +37,7 @@ Read a build result about once a minute, in the background, for up to 45 minutes
 
 ## Pitfalls
 
+- Kotlin unit tests run as `:app:testDebugUnitTest`: the Android Gradle Plugin 9 has no unit test task for release builds.
 - TypeScript stays on 6.0 until typescript-eslint supports 7.
 - Release builds are shrunk (`minifyEnabled`), so test the release APK, not only debug.
 - `docs/SIGNING.md` must contain exactly one 64-character hex string: the build reads the fingerprint from it.

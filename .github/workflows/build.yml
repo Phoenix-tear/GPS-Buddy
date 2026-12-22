@@ -87,14 +87,14 @@ jobs:
         run: bash scripts/ci/prepare-key.sh
       - name: Kotlin unit tests
         working-directory: android
-        run: bash ./gradlew --no-daemon --console=plain :app:testReleaseUnitTest
+        run: bash ./gradlew --console=plain :app:testDebugUnitTest
       - name: Build release APK
         working-directory: android
         env:
           SIGNING_STORE_FILE: ${{ runner.temp }}/signing.p12
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD || 'temporary-test-key' }}
         run: >-
-          bash ./gradlew --no-daemon --console=plain :app:assembleRelease
+          bash ./gradlew --console=plain :app:assembleRelease
           -PappVersion=$APP_VERSION -PappVersionCode=${{ github.run_number }}
       - name: Check signature
         env:
