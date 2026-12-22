@@ -1,0 +1,77 @@
+2026-12-22T22:26:51.2006861Z ##[group]Run reactivecircus/android-emulator-runner@e93c997dcab69054e999e3924af3d21c4a736e13
+2026-12-22T22:26:51.2007282Z with:
+2026-12-22T22:26:51.2007464Z   api-level: 35
+2026-12-22T22:26:51.2007670Z   target: google_apis
+2026-12-22T22:26:51.2007861Z   arch: x86_64
+2026-12-22T22:26:51.2008037Z   profile: pixel_6
+2026-12-22T22:26:51.2008430Z   emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
+2026-12-22T22:26:51.2008889Z   script: bash scripts/ci/emulator-all.sh
+2026-12-22T22:26:51.2009126Z   avd-name: test
+2026-12-22T22:26:51.2009314Z   disable-animations: true
+2026-12-22T22:26:51.2009539Z env:
+2026-12-22T22:26:51.2009750Z   APP_VERSION: 1.0.15
+2026-12-22T22:26:51.2009946Z ##[endgroup]
+2026-12-22T22:26:51.2278389Z You're running a Linux VM where hardware acceleration is not available. Please consider using a macOS VM instead to take advantage of native hardware acceleration support provided by HAXM.
+2026-12-22T22:26:51.2284237Z API level: 35
+2026-12-22T22:26:51.2284671Z target: google_apis
+2026-12-22T22:26:51.2285091Z CPU architecture: x86_64
+2026-12-22T22:26:51.2285528Z Hardware profile: pixel_6
+2026-12-22T22:26:51.2286101Z AVD name: test
+2026-12-22T22:26:51.2286734Z emulator options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
+2026-12-22T22:26:51.2287212Z disable animations: true
+2026-12-22T22:26:51.2287421Z Script:
+2026-12-22T22:26:51.2287604Z bash scripts/ci/emulator-all.sh
+2026-12-22T22:26:51.2287956Z Installing new cmdline-tools.
+2026-12-22T22:26:51.2293508Z [command]sudo mkdir /usr/local/lib/android/sdk/cmdline-tools
+2026-12-22T22:26:51.2382134Z mkdir: cannot create directory ‘/usr/local/lib/android/sdk/cmdline-tools’: File exists
+2026-12-22T22:26:51.2401268Z [command]adb -s emulator-5554 emu kill
+2026-12-22T22:26:51.2418151Z There was an error when attempting to execute the process 'adb'. This may indicate the process failed to start. Error: spawn adb ENOENT
+2026-12-22T22:26:51.2439342Z ##[error]The process 'sudo' failed with exit code 1
+2026-12-22T22:26:51.2525360Z ##[group]Run actions/upload-artifact@v7
+2026-12-22T22:26:51.2525618Z with:
+2026-12-22T22:26:51.2525792Z   name: emulator
+2026-12-22T22:26:51.2525982Z   path: emulator-output
+2026-12-22T22:26:51.2526198Z   if-no-files-found: ignore
+2026-12-22T22:26:51.2526402Z   retention-days: 7
+2026-12-22T22:26:51.2526604Z   compression-level: 6
+2026-12-22T22:26:51.2526794Z   overwrite: false
+2026-12-22T22:26:51.2526984Z   include-hidden-files: false
+2026-12-22T22:26:51.2527189Z   archive: true
+2026-12-22T22:26:51.2527359Z env:
+2026-12-22T22:26:51.2527524Z   APP_VERSION: 1.0.15
+2026-12-22T22:26:51.2527708Z ##[endgroup]
+2026-12-22T22:26:51.3661690Z No files were found with the provided path: emulator-output. No artifacts will be uploaded.
+2026-12-22T22:26:51.3876323Z Post job cleanup.
+2026-12-22T22:26:51.4668983Z [command]/usr/bin/git version
+2026-12-22T22:26:51.4721224Z git version 2.56.1
+2026-12-22T22:26:51.4753369Z Temporarily overriding HOME='/home/runner/work/_temp/e136986b-a8a5-4024-bac4-19df82de6103' before making global git config changes
+2026-12-22T22:26:51.4754575Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-22T22:26:51.4755972Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/GPS-Buddy/GPS-Buddy
+2026-12-22T22:26:51.4787508Z Removing SSH command configuration
+2026-12-22T22:26:51.4793254Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-22T22:26:51.4829066Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-22T22:26:51.5119251Z Removing HTTP extra header
+2026-12-22T22:26:51.5120084Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-22T22:26:51.5173357Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-22T22:26:51.5463396Z Removing includeIf entries pointing to credentials config files
+2026-12-22T22:26:51.5464421Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-22T22:26:51.5500619Z includeif.gitdir:/home/runner/work/GPS-Buddy/GPS-Buddy/.git.path
+2026-12-22T22:26:51.5501480Z includeif.gitdir:/home/runner/work/GPS-Buddy/GPS-Buddy/.git/worktrees/*.path
+2026-12-22T22:26:51.5502331Z includeif.gitdir:/github/workspace/.git.path
+2026-12-22T22:26:51.5503306Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-22T22:26:51.5509401Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/GPS-Buddy/GPS-Buddy/.git.path
+2026-12-22T22:26:51.5541797Z /home/runner/work/_temp/git-credentials-db844511-dde3-4eb8-89e7-0b22ae550c4c.config
+2026-12-22T22:26:51.5550036Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/GPS-Buddy/GPS-Buddy/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-db844511\-dde3\-4eb8\-89e7\-0b22ae550c4c\.config
+2026-12-22T22:26:51.5606062Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/GPS-Buddy/GPS-Buddy/.git/worktrees/*.path
+2026-12-22T22:26:51.5636208Z /home/runner/work/_temp/git-credentials-db844511-dde3-4eb8-89e7-0b22ae550c4c.config
+2026-12-22T22:26:51.5652461Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/GPS-Buddy/GPS-Buddy/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-db844511\-dde3\-4eb8\-89e7\-0b22ae550c4c\.config
+2026-12-22T22:26:51.5692446Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-22T22:26:51.5721772Z /github/runner_temp/git-credentials-db844511-dde3-4eb8-89e7-0b22ae550c4c.config
+2026-12-22T22:26:51.5728760Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-db844511\-dde3\-4eb8\-89e7\-0b22ae550c4c\.config
+2026-12-22T22:26:51.5766953Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-22T22:26:51.5795637Z /github/runner_temp/git-credentials-db844511-dde3-4eb8-89e7-0b22ae550c4c.config
+2026-12-22T22:26:51.5802961Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-db844511\-dde3\-4eb8\-89e7\-0b22ae550c4c\.config
+2026-12-22T22:26:51.5844122Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-22T22:26:51.6058704Z Removing credentials config '/home/runner/work/_temp/git-credentials-db844511-dde3-4eb8-89e7-0b22ae550c4c.config'
+2026-12-22T22:26:51.6219849Z Cleaning up orphan processes
+2026-12-22T22:26:51.6566815Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: reactivecircus/android-emulator-runner@e93c997dcab69054e999e3924af3d21c4a736e13. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
