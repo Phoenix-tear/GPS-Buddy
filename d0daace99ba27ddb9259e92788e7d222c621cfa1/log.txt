@@ -1,0 +1,58 @@
+2026-12-22T22:05:44.2103236Z Cache not found for input keys: test-tiles-12840b3a79f06f7aa26c45678c47763f25a18489e79c21b3f6b2bb2fa485c448, test-tiles-
+2026-12-22T22:05:44.2197506Z ##[group]Run npm run test:browser
+2026-12-22T22:05:44.2197839Z [36;1mnpm run test:browser[0m
+2026-12-22T22:05:44.2240866Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T22:05:44.2241266Z env:
+2026-12-22T22:05:44.2241561Z   APP_VERSION: 1.0.14
+2026-12-22T22:05:44.2241790Z ##[endgroup]
+2026-12-22T22:05:44.3275591Z 
+2026-12-22T22:05:44.3276144Z > gps-buddy@1.0.0 test:browser
+2026-12-22T22:05:44.3276792Z > node tests/browser/run.mjs && node tests/browser/long-flight.mjs
+2026-12-22T22:05:44.3277191Z 
+2026-12-22T22:06:07.5555241Z ok   first (23 s): 235 colours on the globe
+2026-12-22T22:06:47.4687323Z ok   record (40 s)
+2026-12-22T22:06:59.1666633Z ok   back (75 s)
+2026-12-22T22:07:01.4620983Z ok   glance (13 s)
+2026-12-22T22:08:18.2690152Z ok   journeys (76 s): 940 points in the GPX file
+2026-12-22T22:08:21.2997054Z ok   flight (81 s): gap shown as "Estimated - no GPS for 36 s", coverage 92.6 %
+2026-12-22T22:09:13.4582172Z ok   camera (49 s)
+2026-12-22T22:09:17.5179110Z ok   download (59 s): 138 tiles, 6.0 MB expected, 0.6 MB at the pause
+2026-12-22T22:09:57.7549900Z ok   theme-light (40 s)
+2026-12-22T22:09:58.6842253Z ok   theme-dark (36 s)
+2026-12-22T22:10:22.0917495Z FAIL sizes: AssertionError [ERR_ASSERTION]: layout of small live
+2026-12-22T22:10:22.0928806Z + actual - expected
+2026-12-22T22:10:22.1075246Z 
+2026-12-22T22:10:22.1086784Z + [
+2026-12-22T22:10:22.1116854Z +   'small: Show more numbers 291x41'
+2026-12-22T22:10:22.1148830Z + ]
+2026-12-22T22:10:22.1157656Z - []
+2026-12-22T22:10:22.1188365Z 
+2026-12-22T22:10:22.1204571Z     at Object.layout (file:///home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/kit.mjs:59:14)
+2026-12-22T22:10:22.1206068Z     at async sizes (file:///home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/run.mjs:423:7)
+2026-12-22T22:10:22.1207477Z     at async worker (file:///home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/kit.mjs:81:22)
+2026-12-22T22:10:22.1219654Z     at async Promise.all (index 0)
+2026-12-22T22:10:22.1242010Z     at async runParts (file:///home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/kit.mjs:92:3)
+2026-12-22T22:10:22.1267439Z     at async file:///home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/run.mjs:8:1
+2026-12-22T22:10:30.9439725Z ok   theme-cabin (33 s)
+2026-12-22T22:10:31.0733477Z 1 browser test parts failed
+2026-12-22T22:10:31.1006534Z ##[error]Process completed with exit code 1.
+2026-12-22T22:10:31.1078315Z ##[group]Run actions/upload-artifact@v7
+2026-12-22T22:10:31.1078644Z with:
+2026-12-22T22:10:31.1078866Z   name: browser-screenshots
+2026-12-22T22:10:31.1079144Z   path: tests/output
+!tests/output/tiles
+
+2026-12-22T22:10:31.1079437Z   if-no-files-found: ignore
+2026-12-22T22:10:31.1079697Z   retention-days: 7
+2026-12-22T22:10:31.1079910Z   compression-level: 6
+2026-12-22T22:10:31.1080130Z   overwrite: false
+2026-12-22T22:10:31.1080350Z   include-hidden-files: false
+2026-12-22T22:10:31.1080585Z   archive: true
+2026-12-22T22:10:31.1080783Z env:
+2026-12-22T22:10:31.1080964Z   APP_VERSION: 1.0.14
+2026-12-22T22:10:31.1081173Z ##[endgroup]
+2026-12-22T22:10:31.4002515Z With the provided path, there will be 59 files uploaded
+2026-12-22T22:10:31.4009761Z Artifact name is valid!
+2026-12-22T22:10:31.4010709Z Root directory input is valid!
+2026-12-22T22:10:31.7759617Z Uploading artifact: browser-screenshots.zip
+2026-12-22T22:10:31.7798580Z Beginning upload of artifact content to blob storage
