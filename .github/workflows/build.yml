@@ -173,6 +173,11 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: emulator
+          path: emulator-output
       - name: Write and push the report
         env:
           GH_TOKEN: ${{ github.token }}

@@ -27,6 +27,9 @@ Read a build result about once a minute, in the background, for up to 45 minutes
     git fetch origin ci-logs
     git show origin/ci-logs:<commit sha>/status.json    # log.txt next to it has the failed step
 
+Emulator screenshots are next to it as `emulator-*.png`: `git show origin/ci-logs:<sha>/emulator-start.png > tests/output/emulator-start.png`.
+`bash scripts/wait-build.sh` does the waiting. `node scripts/verify-release.mjs` checks the published APK's checksum and certificate.
+
 ## Structure
 
 - `app.config.json`: app name and ID, the only place to change them

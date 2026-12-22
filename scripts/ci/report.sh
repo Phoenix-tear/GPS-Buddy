@@ -3,6 +3,10 @@
 set -euo pipefail
 node scripts/ci/report.mjs "$RUNNER_TEMP/report"
 logs="$RUNNER_TEMP/ci-logs"
+# Emulator screenshots, so they can be looked at without a GitHub login.
+for shot in emulator-output/*.png; do
+  if [ -s "$shot" ]; then cp "$shot" "$RUNNER_TEMP/report/emulator-$(basename "$shot")"; fi
+done
 for attempt in 1 2 3 4 5 6; do
   rm -rf "$logs"
   git worktree prune
