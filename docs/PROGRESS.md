@@ -12,7 +12,7 @@ Milestone 0, preflight. Do not start milestone 1 before the owner pastes the ove
 
 ## Known problems
 
-None.
+- The areas behind the status bar and gesture bar are white on Android (seen in the emulator screenshot of build 3). Fix in milestone 1.
 
 ## Milestones
 
