@@ -1,0 +1,78 @@
+2026-12-22T21:55:48.1402470Z Cache not found for input keys: test-tiles-80dad41140bc6de78b59e5de4419ce543d84fe1dc3eec60b5219eaaf60832d56, test-tiles-
+2026-12-22T21:55:48.1561786Z ##[group]Run npm run test:browser
+2026-12-22T21:55:48.1562394Z [36;1mnpm run test:browser[0m
+2026-12-22T21:55:48.1620681Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T21:55:48.1621314Z env:
+2026-12-22T21:55:48.1621665Z   APP_VERSION: 1.0.12
+2026-12-22T21:55:48.1622051Z ##[endgroup]
+2026-12-22T21:55:48.2736494Z 
+2026-12-22T21:55:48.2737239Z > gps-buddy@1.0.0 test:browser
+2026-12-22T21:55:48.2737960Z > node tests/browser/run.mjs
+2026-12-22T21:55:48.2738297Z 
+2026-12-22T21:56:04.5165658Z ok   glance (16 s)
+2026-12-22T21:56:09.1306332Z ok   first (20 s): 235 colours on the globe
+2026-12-22T21:56:33.0465711Z FAIL journeys: locator.click: Timeout 12000ms exceeded.
+2026-12-22T21:56:33.0490619Z Call log:
+2026-12-22T21:56:33.0669511Z   - waiting for getByRole('button', { name: 'Look at it', exact: true })
+2026-12-22T21:56:33.0792769Z     - locator resolved to <button type="button" class="btn primary wide ">…</button>
+2026-12-22T21:56:33.0833536Z   - attempting click action
+2026-12-22T21:56:33.0940932Z     - waiting for element to be visible, enabled and stable
+2026-12-22T21:56:33.0963600Z     - element is not stable
+2026-12-22T21:56:33.1044884Z   - retrying click action
+2026-12-22T21:56:33.1045625Z     - waiting for element to be visible, enabled and stable
+2026-12-22T21:56:33.1073699Z     - element is visible, enabled and stable
+2026-12-22T21:56:33.1097443Z     - scrolling into view if needed
+2026-12-22T21:56:33.1124533Z     - done scrolling
+2026-12-22T21:56:33.1143973Z     - performing click action
+2026-12-22T21:56:33.1169170Z     - click action done
+2026-12-22T21:56:44.8165542Z ok   record (56 s)
+2026-12-22T21:57:20.0023135Z FAIL camera: page.waitForFunction: Timeout 12000ms exceeded.
+2026-12-22T21:57:20.0041897Z     at camera (/home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/run.mjs:316:20)
+2026-12-22T21:57:20.0096378Z     at async worker (/home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/kit.mjs:79:22)
+2026-12-22T21:57:20.0097871Z     at async runParts (/home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/kit.mjs:90:3)
+2026-12-22T21:57:20.0099209Z     at async file:///home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/run.mjs:8:1
+2026-12-22T21:57:44.4549790Z ok   flight (97 s): gap shown as "Estimated - no GPS for 47 s", coverage 92.7 %
+2026-12-22T21:58:00.3546235Z ok   download (87 s): 138 tiles, 6.0 MB expected, 0.5 MB at the pause
+2026-12-22T21:58:03.4796038Z ok   theme-light (43 s)
+2026-12-22T21:58:36.9086978Z ok   theme-dark (43 s)
+2026-12-22T21:58:39.0316536Z ok   theme-cabin (38 s)
+2026-12-22T21:58:44.8091440Z FAIL sizes: locator.click: Timeout 12000ms exceeded.
+2026-12-22T21:58:44.8092329Z Call log:
+2026-12-22T21:58:44.8093259Z   - waiting for getByRole('button', { name: 'Look at it', exact: true })
+2026-12-22T21:58:44.8095833Z     - locator resolved to <button type="button" class="btn primary wide ">…</button>
+2026-12-22T21:58:44.8098497Z   - attempting click action
+2026-12-22T21:58:44.8099344Z     - waiting for element to be visible, enabled and stable
+2026-12-22T21:58:44.8105011Z     - element is visible, enabled and stable
+2026-12-22T21:58:44.8106009Z     - scrolling into view if needed
+2026-12-22T21:58:44.8106626Z     - done scrolling
+2026-12-22T21:58:44.8107194Z     - performing click action
+2026-12-22T21:58:44.8107643Z 
+2026-12-22T21:58:44.8108240Z     at sizes (/home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/run.mjs:387:36)
+2026-12-22T21:58:44.8109387Z     at async worker (/home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/kit.mjs:79:22)
+2026-12-22T21:58:44.8110556Z     at async runParts (/home/runner/work/GPS-Buddy/GPS-Buddy/tests/browser/kit.mjs:90:3)
+2026-12-22T21:58:45.0460847Z 3 browser test parts failed
+2026-12-22T21:58:45.0750822Z ##[error]Process completed with exit code 1.
+2026-12-22T21:58:45.0822091Z ##[group]Run actions/upload-artifact@v7
+2026-12-22T21:58:45.0822437Z with:
+2026-12-22T21:58:45.0822665Z   name: browser-screenshots
+2026-12-22T21:58:45.0822952Z   path: tests/output
+!tests/output/tiles
+
+2026-12-22T21:58:45.0823257Z   if-no-files-found: ignore
+2026-12-22T21:58:45.0823511Z   retention-days: 7
+2026-12-22T21:58:45.0823741Z   compression-level: 6
+2026-12-22T21:58:45.0823983Z   overwrite: false
+2026-12-22T21:58:45.0824480Z   include-hidden-files: false
+2026-12-22T21:58:45.0824762Z   archive: true
+2026-12-22T21:58:45.0824979Z env:
+2026-12-22T21:58:45.0825174Z   APP_VERSION: 1.0.12
+2026-12-22T21:58:45.0825396Z ##[endgroup]
+2026-12-22T21:58:45.3377116Z With the provided path, there will be 49 files uploaded
+2026-12-22T21:58:45.3384050Z Artifact name is valid!
+2026-12-22T21:58:45.3384952Z Root directory input is valid!
+2026-12-22T21:58:45.5702348Z Uploading artifact: browser-screenshots.zip
+2026-12-22T21:58:45.5741066Z Beginning upload of artifact content to blob storage
+2026-12-22T21:58:45.9658907Z Uploaded bytes 8213572
+2026-12-22T21:58:45.9803802Z Finished uploading artifact content to blob storage!
+2026-12-22T21:58:45.9805875Z SHA256 digest of uploaded artifact is 6d9e1d35a81a3323a8a3d4b4f08b826f66dc6c50bb5c7abe95036a46fb4e6188
+2026-12-22T21:58:45.9806647Z Finalizing artifact upload
