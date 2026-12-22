@@ -274,6 +274,47 @@ await runParts({
   },
 
   // Download a map, pause, continue, then use it with the internet blocked.
+  // At home: download the map of Delhi to Leh. Then airplane mode, and the whole demo flight on that map.
+  async offlineflight(browser) {
+    const a = await openApp(browser, { settings: { battery: false } });
+    await a.button('Saved maps').click();
+    await a.button('Map for a route').click();
+    for (const [field, code] of [['Start', 'DEL'], ['Destination', 'IXL']]) {
+      await a.button(field).click();
+      await a.page.getByRole('searchbox').fill(code);
+      await a.page.locator('.fullscreen .row').filter({ hasText: `(${code})` }).click();
+    }
+    await a.page.getByRole('radio', { name: 'Light' }).click();
+    await a.page.getByText(/^Size/).waitFor();
+    await a.shot('offline-1-planner');
+    await a.button(/^Download/, false).last().click();
+    await a.page.getByText('Ready for airplane mode').waitFor({ timeout: 240_000 });
+    const { tilesTotal, bytes } = await a.page.evaluate(async () => (await window.mockRecorder.listRegions()).regions[0]);
+    a.site.state.online = false;
+    a.site.state.missing = 0;
+    await a.page.evaluate(() => (window.tileState.empty = 0));
+    await a.button('Map').click();
+    await a.button('Try it with a demo journey').click();
+    await a.button(/Delhi to Leh/, false).click();
+    await a.page.getByText('DEMO', { exact: true }).waitFor();
+    await a.page.getByRole('radio', { name: '1x', exact: true }).click();
+    for (const [name, second] of [['2-start', 60], ['3-climb', 500], ['4-cruise', 1800], ['5-descent', 3000]]) {
+      await a.skipTo(second);
+      await a.tiles();
+      await a.page.waitForTimeout(4000);
+      await a.shot(`offline-${name}`);
+    }
+    assert.equal(await a.page.evaluate(() => window.tileState.empty), 0, 'no holes in the map');
+    await a.page.evaluate(() => window.session.player.skip(1e9));
+    await a.page.getByRole('dialog', { name: 'Journey saved' }).waitFor({ timeout: 60_000 });
+    await a.button('Look at it').click();
+    await a.page.getByText('Highest altitude').waitFor();
+    await a.tiles();
+    await a.shot('offline-6-journey');
+    await a.done();
+    return `${tilesTotal} tiles, ${(bytes / 1e6).toFixed(0)} MB, whole flight without internet and without holes`;
+  },
+
   async download(browser) {
     const a = await openApp(browser);
     await a.button('Saved maps').click();

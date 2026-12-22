@@ -5,7 +5,7 @@ import type { Region, StorageInfo } from '../recorder/types';
 import { Icon } from '../ui/icons';
 import { Button, Empty, Group, Page, Row, Sheet } from '../ui/parts';
 import { MODE_INFO } from './labels';
-import { failed, toast, ui } from './store';
+import { failed, toast, ui, useStore } from './store';
 
 export function SavedMaps() {
   const [regions, setRegions] = useState<Region[] | null>(null);
@@ -21,14 +21,18 @@ export function SavedMaps() {
       failed('saved maps', e);
     }
   }, []);
+  // Also after the planner was closed, which stays on top of this page and may have added a map.
+  const open = useStore(ui, (u) => u.overlay === null);
   useEffect(() => {
-    void Promise.resolve().then(load);
+    if (open) void Promise.resolve().then(load);
+  }, [load, open]);
+  useEffect(() => {
     const l = recorder.addListener('downloadProgress', (r) => {
       setRegions((all) => all?.map((x) => (x.id === r.id ? r : x)) ?? null);
       if (r.status === 'ready' || r.status === 'part_done') void recorder.storageInfo().then(setStorage, () => {});
     });
     return () => void l.then((x) => x.remove());
-  }, [load]);
+  }, []);
 
   const act = (f: () => Promise<unknown>) => void f().then(load, (e: unknown) => failed('map', e));
   return (
