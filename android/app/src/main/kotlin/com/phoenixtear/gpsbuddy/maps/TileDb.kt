@@ -74,6 +74,10 @@ class TileDb(private val db: RecorderDb) {
         "SELECT t.source, t.z, t.x, t.y FROM region_tile t WHERE t.region_id = ? AND t.part = ? AND $NOT_SAVED ORDER BY t.z, t.source, t.x, t.y LIMIT $limit", arrayOf(region, part.toString()),
     ).use(::tiles)
 
+    fun firstOpenPart(region: String): Int? = r.rawQuery("SELECT MIN(t.part) FROM region_tile t WHERE t.region_id = ? AND $NOT_SAVED", arrayOf(region)).use { c ->
+        if (c.moveToFirst() && !c.isNull(0)) c.getInt(0) else null
+    }
+
     /** Size of the vector tiles that this part already has, so a pause does not start the 50 MB again. */
     fun vectorBytes(region: String, part: Int): Long = r.rawQuery(
         """SELECT COALESCE(SUM(o.bytes), 0) FROM region_tile t JOIN offline_tile o ON o.source = t.source AND o.z = t.z AND o.x = t.x AND o.y = t.y

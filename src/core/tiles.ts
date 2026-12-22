@@ -79,8 +79,8 @@ export interface Strip {
   where: 'route' | 'ends';
 }
 
-/** Zoom 0 to this is part of the app itself (see scripts/fetch-world.mjs), so it is not downloaded again. */
-export const BUNDLED_ZOOM: Record<Source, number> = { satellite: 5, terrain: 5, vector: -1 };
+/** Up to this zoom nothing is downloaded: the app has its own world map (scripts/fetch-world.mjs) and its own names and borders. */
+export const BUNDLED_ZOOM: Record<Source, number> = { satellite: 5, terrain: 5, vector: 5 };
 
 const KM = 1000;
 

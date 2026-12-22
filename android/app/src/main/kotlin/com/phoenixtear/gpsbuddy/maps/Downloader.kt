@@ -38,8 +38,10 @@ class Downloader(private val store: TileStore, private val network: (wifiOnly: B
         current = id
         try {
             val region = db.region(id)
-            val part = region.getInt("partsDone")
-            if (part >= region.getInt("parts")) {
+            // Not "partsDone", because files can also be damaged or deleted later.
+            val part = db.firstOpenPart(id)
+            if (part == null) {
+                db.set(id, "parts_done" to region.getInt("parts"))
                 store.verify(id)
                 return
             }
@@ -67,8 +69,9 @@ class Downloader(private val store: TileStore, private val network: (wifiOnly: B
                 report(id)
             }
             if (stop) return
-            db.set(id, "parts_done" to part + 1)
-            if (part + 1 < db.region(id).getInt("parts")) db.set(id, "status" to "part_done", "message" to "") else store.verify(id)
+            val next = db.firstOpenPart(id)
+            db.set(id, "parts_done" to (next ?: db.region(id).getInt("parts")))
+            if (next != null) db.set(id, "status" to "part_done", "message" to "") else store.verify(id)
         } catch (e: IOException) {
             fail(id, "The map could not be saved. Check the free storage space.")
         } finally {
