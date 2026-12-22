@@ -51,6 +51,9 @@ continue_journey() { adb shell am start -W -n $app/.MainActivity -a $app.CONTINU
 continue_journey
 sleep 10
 grows "app open" 16
+# Only the list of active locks. The same command also prints a history of old ones.
+awake() { adb shell dumpsys power | grep -q "PARTIAL_WAKE_LOCK.*'gpsbuddy:recording'"; }
+awake || fail "no wake lock while recording"
 adb shell cmd statusbar expand-notifications; sleep 2; shot recorder-notification; adb shell cmd statusbar collapse
 
 adb shell input keyevent KEYCODE_SLEEP; sleep 5
@@ -109,6 +112,7 @@ say "events: $(sql 'SELECT type FROM event ORDER BY id' | tr '\n' ' ')"
 
 adb shell am start-foreground-service -n $app/.record.RecorderService -a $app.STOP > /dev/null; sleep 4
 [ "$(sql "SELECT status FROM journey WHERE id='$id'")" = finished ] || fail "the journey was not finished by Stop"
-adb shell dumpsys power | grep -q "gpsbuddy:recording" && fail "the wake lock is still held"
+awake && fail "the wake lock is still held"
+say "ok: stopped, saved, and the wake lock is released"
 say "stats: $(sql 'SELECT stats FROM journey')"
 say "PASSED: recorder tests"

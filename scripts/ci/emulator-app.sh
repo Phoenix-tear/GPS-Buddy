@@ -72,7 +72,9 @@ say "ok: first launch in airplane mode shows the globe"
 tap '^Try it with a demo journey$'
 tap 'Delhi to Leh'
 find_text '^DEMO$' 30 > /dev/null || fail "the demo did not start"
-sleep 25; shot demo
+# At 60x the flight soon reaches its GPS gap, where the app rightly shows no altitude.
+tap '^10x$'
+sleep 15; shot demo
 a=$(altitude); sleep 10; b=$(altitude)
 say "altitude on the screen: $a m, 10 s later $b m"
 { [ -n "$a" ] && [ -n "$b" ] && [ "$a" != "$b" ]; } || fail "the altitude does not change"

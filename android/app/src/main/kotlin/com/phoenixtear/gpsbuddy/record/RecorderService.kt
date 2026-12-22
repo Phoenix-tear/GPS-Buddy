@@ -33,6 +33,8 @@ class RecorderService : Service(), Engine.Listener {
     private lateinit var thread: HandlerThread
     private lateinit var handler: Handler
     private lateinit var wakeLock: PowerManager.WakeLock
+    /** Set by Stop, which runs on another thread than the timer. After it nobody may take the wake lock again. */
+    private var closed = false
     private var gps: GpsSource? = null
     private var interval: MotionInterval? = null
     private var restarted = false
@@ -75,6 +77,7 @@ class RecorderService : Service(), Engine.Listener {
             return START_NOT_STICKY
         }
         cancel(this, ASK_NOTIFICATION)
+        synchronized(wakeLock) { closed = false }
         asked = false
         beganAt = SystemClock.elapsedRealtime()
         interval = MotionInterval(journey.mode)
@@ -90,7 +93,7 @@ class RecorderService : Service(), Engine.Listener {
             release()
         } else {
             source.start(interval?.currentMs ?: 2000)
-            wakeLock.acquire(WAKE_MS)
+            stayAwake()
         }
         handler.removeCallbacks(tick)
         handler.post(tick)
@@ -119,7 +122,7 @@ class RecorderService : Service(), Engine.Listener {
     private val tick = object : Runnable {
         override fun run() {
             val a = engine.active ?: return
-            if (!a.paused) wakeLock.acquire(WAKE_MS)
+            if (!a.paused) stayAwake()
             notify(this@RecorderService, NOTIFICATION, notification())
             val waiting = SystemClock.elapsedRealtime() - maxOf(beganAt, gps?.lastFixAt ?: 0)
             // Some versions restart the service but give it no positions until the app is opened.
@@ -148,11 +151,12 @@ class RecorderService : Service(), Engine.Listener {
         return b.setContentTitle(title).setContentText(text).addAction(0, getString(R.string.stop), stop).build()
     }
 
-    private fun release() {
-        if (wakeLock.isHeld) wakeLock.release()
-    }
+    private fun stayAwake() = synchronized(wakeLock) { if (!closed) wakeLock.acquire(WAKE_MS) }
+
+    private fun release() = synchronized(wakeLock) { if (wakeLock.isHeld) wakeLock.release() }
 
     private fun shutDown() {
+        synchronized(wakeLock) { closed = true }
         gps?.stop()
         release()
         handler.removeCallbacks(tick)
@@ -161,6 +165,7 @@ class RecorderService : Service(), Engine.Listener {
     }
 
     override fun onDestroy() {
+        synchronized(wakeLock) { closed = true }
         engine.removeListener(this)
         handler.removeCallbacksAndMessages(null)
         gps?.stop()
