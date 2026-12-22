@@ -13,6 +13,7 @@ export class DemoPlayer {
   private exact = 0;
   private timer = 0;
   private busy = false;
+  private last = performance.now();
   paused = false;
 
   private constructor(readonly info: DemoInfo, private readonly start: { t: number; mono: number }, private readonly onEnd: () => void) {
@@ -38,10 +39,15 @@ export class DemoPlayer {
   }
 
   private async tick(): Promise<void> {
-    if (this.busy || this.paused || document.hidden) return;
+    if (this.busy) return;
+    // The time that really passed, so that 60x is 60x on a slow phone too. Long breaks do not count.
+    const now = performance.now();
+    const passed = Math.min(1500, now - this.last);
+    this.last = now;
+    if (this.paused || document.hidden) return;
     this.busy = true;
     try {
-      this.exact = Math.min(this.seconds, this.exact + (this.speed * TICK_MS) / 1000);
+      this.exact = Math.min(this.seconds, this.exact + (this.speed * passed) / 1000);
       // At 60x a position every 5 simulated seconds is enough, otherwise every 2 as on a real journey.
       const step = this.speed === 60 ? 5 : 2;
       const fixes: RawFix[] = [];

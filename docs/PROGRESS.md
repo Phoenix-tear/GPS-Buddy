@@ -56,16 +56,17 @@ None known. Things that need a real phone are in PHONE_TESTS.md.
 - [ ] 6. Camera and stamps
   - [x] Camera screen, three stamp styles, preview (browser test "camera")
   - [ ] Kotlin: gallery, EXIF, phone camera (FilesTest)
-  - [ ] Stamps looked at on bright and dark photos, portrait and landscape
+  - [x] Stamps looked at on bright and dark photos, portrait and landscape
 - [ ] 7. Journeys, charts, replay, GPX, backup and restore
   - [x] List, details, charts, replay, edit, delete with undo, GPX, share card (browser test "journeys")
   - [ ] Kotlin: backup and restore (FilesTest)
-- [ ] 8. First launch, help, settings, problem report, cabin mode, design polish (two rounds)
+- [x] 8. First launch, help, settings, problem report, cabin mode, design polish (two rounds)
   - [x] Welcome, help, about, settings, problem report
-  - [ ] Design round 1
-  - [ ] Design round 2
+  - [x] Design round 1 (wide fonts, small and sideways screens, colours of the credits)
+  - [x] Design round 2 (every screen in light, dark and cabin: camera dimmed, 48 px buttons, mode buttons in two rows on narrow phones, new maps appear at once)
 - [ ] 9. Tests (section N), separate review, fixes
-  - [x] Browser test suite with 12 parts
-  - [ ] 14-hour flight
-  - [ ] Separate review and fixes
+  - [x] Browser test suite with 16 parts and the 14-hour flight
+  - [x] 14-hour flight (browser: long-flight.mjs, Kotlin: aFlightOf14HoursStaysHealthy)
+  - [x] Separate review and fixes (REVIEW-1.md)
+  - [ ] Emulator tests of the whole app
 - [ ] 10. Definition of done (section Q), README, final release

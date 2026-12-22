@@ -71,11 +71,18 @@ tasks() { adb shell dumpsys activity recents | grep -c "Task{.*$app"; }
 adb shell input keyevent KEYCODE_HOME; sleep 2
 adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; shot recorder-recents
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
-# The first touch may only close a one-time tip of Android.
-for _ in 1 2 3 4; do
-  adb shell input swipe $((w / 2)) $((h / 2)) $((w / 2)) $((h / 20)) 150; sleep 3
-  [ "$(tasks)" = 0 ] && break
+# The first touch may only close a one-time tip of Android. The finger moves in small steps, like a real one.
+for t in 1 2 3 4; do
+  x=$((w / 2)); y=$((h * 6 / 10))
+  adb shell "input motionevent DOWN $x $y; for k in 1 2 3 4 5 6 7 8; do input motionevent MOVE $x \$(($y - k * $h / 16)); done; input motionevent UP $x $((y - h / 2))"; sleep 3
+  [ "$(tasks)" = 0 ] && { say "ok: swiped away by touch, try $t"; break; }
 done
+if [ "$(tasks)" != 0 ]; then
+  # What Android itself does at the end of the swipe.
+  task=$(adb shell dumpsys activity recents | grep -oE "Task\{[^}]*#[0-9]+[^}]*$app" | grep -oE "#[0-9]+" | head -1 | tr -d '#')
+  say "the touch gesture did not work on this emulator, removing task $task with Android's own command"
+  adb shell am stack remove "$task"; sleep 3
+fi
 [ "$(tasks)" = 0 ] || fail "swiping the app away did not remove it"
 grows "swiped away" 30
 

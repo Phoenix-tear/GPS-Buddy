@@ -41,6 +41,8 @@ Emulator screenshots are next to it as `emulator-*.png`: `git show origin/ci-log
 - `node tests/browser/sheet.mjs out.png 380 a.png b.png` joins screenshots, so several can be looked at in one image.
 - `src/app/live.ts`: the running journey. `src/app/store.ts`: settings and navigation. `src/camera`: camera and stamps.
 - `node tests/browser/look.mjs mumbai-goa light 20000 chase`: picture of one demo moment.
+- `node tests/browser/stamps.mjs`: all photo stamps on bright and dark pictures in one image. `node tests/browser/long-flight.mjs`: the 14-hour flight.
+- `scripts/ci/emulator-recorder.sh` and `emulator-app.sh`: what the emulator proves. Results are in ci-logs as `emulator-recorder.txt` and `emulator-app.txt`.
 
 ## Pitfalls
 

@@ -8,31 +8,27 @@ results=$out/app.txt
 : > "$results"
 say() { echo "$1" | tee -a "$results"; }
 shot() { adb exec-out screencap -p > "$out/app-$1.png"; }
-fail() { say "FAILED: $1"; shot failed; cp "$out/ui.xml" "$out/app-failed.xml" 2> /dev/null; adb logcat -d | grep -E "GpsBuddy|AndroidRuntime|Capacitor|chromium" | tail -60; exit 1; }
-screen() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$out/ui.xml" 2> /dev/null; }
-# Finds text on the screen, waits for it if needed. Prints the middle of it.
+fail() { say "FAILED: $1"; shot failed; tail -5 "$out/app-web.txt"; adb logcat -d | grep -E "GpsBuddy|AndroidRuntime|Capacitor|chromium" | tail -60; exit 1; }
+# The app's page is reached through the developer tools of the web view. Android's own text reader waits for a screen
+# that stands still, and during a journey the numbers never do.
+connect() {
+  local pid; pid=$(adb shell pidof $app | tr -d '\r')
+  adb forward tcp:9333 "localabstract:webview_devtools_remote_$pid" > /dev/null
+}
+web() { timeout 30 node scripts/ci/webview.mjs 9333 "$@" 2>> "$out/app-web.txt"; }
 find_text() {
   for _ in $(seq 1 "${2:-15}"); do
-    screen
-    at=$(python3 - "$out/ui.xml" "$1" <<'P'
-import re, sys
-try: xml = open(sys.argv[1], encoding='utf8').read()
-except OSError: sys.exit()
-for node in re.findall(r'<node [^>]*>', xml):
-    a = dict(re.findall(r'([\w-]+)="([^"]*)"', node))
-    if re.search(sys.argv[2], a.get('text', '')) or re.search(sys.argv[2], a.get('content-desc', '')):
-        x0, y0, x1, y1 = map(int, re.findall(r'-?\d+', a['bounds']))
-        if x1 > x0 and y1 > y0:
-            print((x0 + x1) // 2, (y0 + y1) // 2)
-            break
-P
-)
-    [ -n "$at" ] && { echo "$at"; return 0; }
+    connect; web find "$1" && return 0
     sleep 1
   done
   return 1
 }
-tap() { local at; at=$(find_text "$1" "${2:-15}") || fail "\"$1\" is not on the screen"; adb shell input tap $at; sleep 1; }
+tap() {
+  find_text "$1" "${2:-15}" > /dev/null || fail "\"$1\" is not on the screen"
+  web tap "$1" > /dev/null || fail "\"$1\" could not be tapped"
+  sleep 1
+}
+altitude() { connect; web value Altitude | tr -cd '0-9'; }
 
 # Checks the newest two photos: "demo" must have no place, "real" must have the place, altitude and speed of the emulated GPS.
 photos_checked() {
@@ -77,12 +73,6 @@ tap '^Try it with a demo journey$'
 tap 'Delhi to Leh'
 find_text '^DEMO$' 30 > /dev/null || fail "the demo did not start"
 sleep 25; shot demo
-altitude() { screen; python3 - "$out/ui.xml" <<'P'
-import re, sys
-t = re.findall(r'text="([^"]*)"', open(sys.argv[1], encoding='utf8').read())
-print(next((re.sub(r'\D', '', b) for a, b in zip(t, t[1:]) if a == 'Altitude' and re.search(r'\d', b)), ''))
-P
-}
 a=$(altitude); sleep 10; b=$(altitude)
 say "altitude on the screen: $a m, 10 s later $b m"
 { [ -n "$a" ] && [ -n "$b" ] && [ "$a" != "$b" ]; } || fail "the altitude does not change"
@@ -134,7 +124,6 @@ sleep 6; shot real-saved
 adb shell input keyevent KEYCODE_BACK; sleep 2
 kill $feeder 2> /dev/null
 tap '^Settings$'
-for _ in 1 2 3 4; do adb shell input swipe 300 1200 300 300 300; sleep 1; done
 tap 'Back up everything' 25
 sleep 8; shot backup
 n=$(adb shell 'ls "/sdcard/Download/GPS Buddy" 2>/dev/null' | grep -c zip)

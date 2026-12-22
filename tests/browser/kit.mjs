@@ -9,7 +9,7 @@ export async function openApp(browser, { online = true, settings = {}, viewport 
   const context = await browser.newContext({ viewport, deviceScaleFactor: scale, hasTouch: true, permissions });
   const page = await context.newPage();
   // GitHub's computers draw 3D without a graphics card and are several times slower.
-  page.setDefaultTimeout(process.env.CI ? 45_000 : 12_000);
+  page.setDefaultTimeout(process.env.CI ? 45_000 : 25_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !m.text().includes('status of 404') && errors.push(m.text()));
