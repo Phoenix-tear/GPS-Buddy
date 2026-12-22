@@ -1,0 +1,17 @@
+{
+  "sha": "99465adb38cf3da6d35fdf51770226ae198ccdbf",
+  "branch": "main",
+  "run": 5,
+  "attempt": 1,
+  "result": "success",
+  "failedStep": "Emulator (does not block the release) > Emulator tests",
+  "jobs": {
+    "checks": "success",
+    "android": "success",
+    "emulator": "failure",
+    "release": "success"
+  },
+  "emulator": "failure",
+  "signedWithRealKey": true,
+  "release": "https://github.com/Phoenix-tear/GPS-Buddy/releases/latest/download/GPS-Buddy.apk"
+}
