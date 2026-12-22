@@ -6,6 +6,44 @@ import { openApp, runParts } from './kit.mjs';
 fs.mkdirSync('tests/output', { recursive: true });
 
 await runParts({
+  // Android's back button closes one thing after the other. A lost graphics context comes back by itself.
+  async back(browser) {
+    const a = await openApp(browser, { settings: { battery: false } });
+    const back = () => a.page.evaluate(() => window.androidBack());
+    const visible = (name) => a.page.getByRole('heading', { name, exact: true, level: 1 }).waitFor();
+    assert.equal(await back(), false, 'on the map screen the app goes to the background');
+    await a.page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await a.page.getByRole('button', { name: /^How to use it in a plane/ }).first().click();
+    await visible('Help');
+    assert.equal(await back(), true);
+    await visible('Settings');
+    assert.equal(await back(), true);
+    await a.button('Start').waitFor();
+    await a.button('Try it with a demo journey').click();
+    await a.page.getByRole('dialog').waitFor();
+    assert.equal(await back(), true);
+    await a.page.getByRole('dialog').waitFor({ state: 'detached' });
+    assert.equal(await back(), false);
+
+    await a.page.evaluate(() => window.session.startDemo('del-ixl'));
+    await a.page.evaluate(() => window.session.player.skip(900));
+    await a.page.getByRole('radio', { name: '1x', exact: true }).click();
+    await a.tiles();
+    await a.page.evaluate(async () => {
+      const x = window.mapView.raw.getCanvas().getContext('webgl2').getExtension('WEBGL_lose_context');
+      x.loseContext();
+      await new Promise((r) => setTimeout(r, 1000));
+      x.restoreContext();
+    });
+    await a.page.waitForTimeout(2000);
+    await a.tiles();
+    assert.ok(await a.page.evaluate(() => !!window.mapView.raw.getLayer(window.mapView.scene.id)), 'the 3D layer is back');
+    await a.shot('context-restored');
+    assert.equal(await back(), false, 'a running journey continues in the background');
+    assert.equal(await a.page.evaluate(() => window.live.get().status), 'recording');
+    await a.done();
+  },
+
   // First launch without any internet: three short screens, then a complete globe.
   async first(browser) {
     const a = await openApp(browser, { online: false, settings: null });

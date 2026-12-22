@@ -2,6 +2,7 @@ package com.phoenixtear.gpsbuddy
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import com.getcapacitor.BridgeActivity
 import com.phoenixtear.gpsbuddy.record.Engine
@@ -13,6 +14,14 @@ class MainActivity : BridgeActivity() {
         registerPlugin(RecorderPlugin::class.java)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // The app closes its newest page. When nothing is open, it goes to the background and keeps recording.
+                val view = bridge?.webView
+                if (view == null) moveTaskToBack(true)
+                else view.evaluateJavascript("window.androidBack ? window.androidBack() : false") { if (it != "true") moveTaskToBack(true) }
+            }
+        })
     }
 
     override fun onNewIntent(intent: Intent) {

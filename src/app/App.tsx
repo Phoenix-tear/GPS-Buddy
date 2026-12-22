@@ -3,6 +3,7 @@ import { CameraScreen } from '../camera/CameraScreen';
 import { mapView } from '../map/map-view';
 import { recorder } from '../recorder';
 import { Icon, type IconName } from '../ui/icons';
+import { goBack } from '../ui/parts';
 import { About, Help, Report } from './Info';
 import { session, live } from './live';
 import { JourneyPage } from './JourneyPage';
@@ -32,6 +33,15 @@ function useDark(): boolean {
   }, []);
   return dark;
 }
+
+/** Called by MainActivity for Android's back button. False: nothing left to close, so the app goes to the background. */
+function androidBack(): boolean {
+  if (goBack()) return true;
+  if (!settings.get().welcomed || ui.get().tab === 'map') return false;
+  ui.set({ tab: 'map' });
+  return true;
+}
+Object.assign(window, { androidBack });
 
 let started = false;
 function startOnce(): void {

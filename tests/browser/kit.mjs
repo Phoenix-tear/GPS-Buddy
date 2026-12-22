@@ -53,7 +53,7 @@ export async function openApp(browser, { online = true, settings = {}, viewport 
           if (r.left < -1 || r.right > w + 1) out.push(`outside: ${name}`);
           if (el.tagName === 'BUTTON' && !el.classList.contains('credit') && (r.height < 43.5 || r.width < 43.5)) out.push(`small: ${name} ${Math.round(r.width)}x${Math.round(r.height)}`);
         }
-        for (const el of document.querySelectorAll('.value.big b, .segmented button, .btn span, .tabs button')) if (el.checkVisibility() && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') out.push(`cut off: ${el.textContent}`);
+        for (const el of document.querySelectorAll('.value.big b, .mains, .segmented button, .btn span, .tabs button')) if (el.checkVisibility() && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') out.push(`cut off: ${el.textContent}`);
         return [...new Set(out)];
       });
       assert.deepEqual(bad, [], `layout of ${where}`);
