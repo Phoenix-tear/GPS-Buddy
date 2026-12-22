@@ -1,0 +1,62 @@
+/* Design tokens. Every colour and size in the app comes from here. */
+:root {
+  --font: 'Roboto', system-ui, 'Segoe UI', sans-serif;
+  --r-s: 10px;
+  --r-m: 16px;
+  --r-l: 24px;
+  --tap: 48px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root, [data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #07111f;
+  --surface: #0e1c2f;
+  --surface-2: #17293f;
+  --glass: rgb(9 20 35 / 0.86);
+  --line: rgb(160 195 230 / 0.16);
+  --text: #f2f7fc;
+  --muted: #a5b8cc;
+  --accent: #ffb238;
+  --on-accent: #1d1200;
+  --good: #58d6a0;
+  --warn: #ffcf5c;
+  --bad: #ff7d72;
+  --shadow: 0 8px 28px rgb(0 0 0 / 0.38);
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eef3f8;
+  --surface: #ffffff;
+  --surface-2: #e3ebf3;
+  --glass: rgb(255 255 255 / 0.93);
+  --line: rgb(20 50 80 / 0.14);
+  --text: #0b1a2b;
+  --muted: #4a5f75;
+  --accent: #a85b00;
+  --on-accent: #ffffff;
+  --good: #0a7a4e;
+  --warn: #8a5a00;
+  --bad: #b3261e;
+  --shadow: 0 8px 28px rgb(20 40 70 / 0.18);
+}
+/* Night flight: dim, warm, and without any blue light. */
+[data-theme='cabin'] {
+  color-scheme: dark;
+  --bg: #0a0402;
+  --surface: #140905;
+  --surface-2: #20100a;
+  --glass: rgb(14 6 3 / 0.92);
+  --line: rgb(220 110 60 / 0.18);
+  --text: #d9834f;
+  --muted: #b56c43;
+  --accent: #c4562a;
+  --on-accent: #120502;
+  --good: #b98a3c;
+  --warn: #c98d32;
+  --bad: #d0523a;
+  --shadow: none;
+}

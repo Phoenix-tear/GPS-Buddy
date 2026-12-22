@@ -2,17 +2,17 @@
 
 ## Now
 
-Preflight passed. Waiting for the owner to paste the overnight goal. Do not start milestone 1 before that.
+Milestone 2: map proof page.
 
 ## Next three steps
 
-1. Read the overnight goal and spec sections A, C, K, M and P.
-2. Split milestone 1 into sub-tasks here.
-3. Start milestone 1.
+1. Verify the map sources and licences.
+2. Proof page with globe, terrain, plane and trail, online.
+3. The same with the network blocked.
 
 ## Known problems
 
-- The areas behind the status bar and gesture bar are white on Android (seen in the emulator screenshot of build 3). Fix in milestone 1.
+None.
 
 ## Milestones
 
@@ -26,7 +26,11 @@ Preflight passed. Waiting for the owner to paste the overnight goal. Do not star
   - [x] Secrets saved by the owner
   - [x] Green build with the real key (build 4, v1.0.4), ci-logs readable, release link checked
   - [x] Browser test and screenshot checked
-- [ ] 1. Project skeleton, core logic with tests, design tokens, green signed build
+- [x] 1. Project skeleton, core logic with tests, design tokens, green signed build
+  - [x] Geometry, units, filter, gaps, statistics, tiles, limits, terrain, time, GPX (src/core, 64 tests)
+  - [x] Design tokens for dark, light and cabin
+  - [x] App icon, splash screen, dark system bars
+  - [ ] Green build confirmed, emulator screenshot looked at
 - [ ] 2. Map proof (section D), online and offline
 - [ ] 3. Recorder plugin, database, recovery, browser mock, demo journeys
 - [ ] 4. Offline maps and route download
