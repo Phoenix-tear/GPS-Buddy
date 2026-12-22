@@ -1,0 +1,110 @@
+2026-12-22T21:10:31.3997358Z Using the real signing key.
+2026-12-22T21:10:31.4059551Z ##[group]Run bash ./gradlew --console=plain :app:testDebugUnitTest
+2026-12-22T21:10:31.4074815Z [36;1mbash ./gradlew --console=plain :app:testDebugUnitTest[0m
+2026-12-22T21:10:31.4118649Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T21:10:31.4119160Z env:
+2026-12-22T21:10:31.4119384Z   APP_VERSION: 1.0.8
+2026-12-22T21:10:31.4119742Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T21:10:31.4120282Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T21:10:31.4120720Z   MAVEN_ARGS: -ntp
+2026-12-22T21:10:31.4120955Z ##[endgroup]
+2026-12-22T21:10:32.0926115Z 
+2026-12-22T21:10:32.0929426Z Welcome to Gradle 9.8.2!
+2026-12-22T21:10:32.0937770Z 
+2026-12-22T21:10:32.0938601Z Here are the highlights of this release:
+2026-12-22T21:10:32.0939745Z  - Java 27 support
+2026-12-22T21:10:32.0940482Z  - Maven mirror settings reuse
+2026-12-22T21:10:32.0941542Z  - Linked problem locations in build output
+2026-12-22T21:10:32.0942254Z 
+2026-12-22T21:10:32.0952199Z For more details see https://docs.gradle.org/9.8.2/release-notes.html
+2026-12-22T21:10:32.0952827Z 
+2026-12-22T21:10:32.2909349Z Starting a Gradle Daemon (subsequent builds will be faster)
+2026-12-22T21:11:00.4920417Z > Task :app:preBuild UP-TO-DATE
+2026-12-22T21:11:00.4924307Z > Task :app:preDebugBuild UP-TO-DATE
+2026-12-22T21:11:00.5992370Z > Task :app:generateDebugResources
+2026-12-22T21:11:00.6902580Z > Task :app:packageDebugResources
+2026-12-22T21:11:00.6929577Z > Task :capacitor-android:preBuild UP-TO-DATE
+2026-12-22T21:11:00.6933745Z > Task :capacitor-android:preDebugBuild UP-TO-DATE
+2026-12-22T21:11:00.6934683Z > Task :capacitor-android:processDebugNavigationResources
+2026-12-22T21:11:04.8902746Z > Task :app:processDebugNavigationResources
+2026-12-22T21:11:05.8950920Z > Task :capacitor-android:generateDebugResources
+2026-12-22T21:11:05.8988770Z > Task :capacitor-android:packageDebugResources
+2026-12-22T21:11:05.9950520Z > Task :app:javaPreCompileDebug
+2026-12-22T21:11:05.9980256Z > Task :capacitor-android:javaPreCompileDebug
+2026-12-22T21:11:06.0009713Z > Task :app:parseDebugLocalResources
+2026-12-22T21:11:06.0031615Z > Task :capacitor-android:parseDebugLocalResources
+2026-12-22T21:11:06.0032735Z > Task :capacitor-android:writeDebugAarMetadata
+2026-12-22T21:11:06.0033569Z > Task :capacitor-android:generateDebugRFile
+2026-12-22T21:11:06.0034276Z > Task :app:generateDebugRFile
+2026-12-22T21:11:06.1907925Z > Task :app:checkDebugAarMetadata
+2026-12-22T21:11:06.1908838Z > Task :capacitor-android:compileDebugKotlin NO-SOURCE
+2026-12-22T21:11:11.6910565Z Note: Some input files use unchecked or unsafe operations.
+2026-12-22T21:11:11.6911130Z 
+2026-12-22T21:11:11.6911555Z Note: Recompile with -Xlint:unchecked for details.
+2026-12-22T21:11:11.6912371Z > Task :capacitor-android:compileDebugJavaWithJavac
+2026-12-22T21:11:14.1900766Z 
+2026-12-22T21:11:14.1901848Z > Task :app:mapDebugSourceSetPaths
+2026-12-22T21:11:14.1902919Z > Task :capacitor-android:bundleLibCompileToJarDebug
+2026-12-22T21:11:14.3902111Z > Task :app:compileDebugNavigationResources
+2026-12-22T21:11:21.6920772Z > Task :app:createDebugCompatibleScreenManifests
+2026-12-22T21:11:21.6949885Z > Task :app:extractDeepLinksDebug
+2026-12-22T21:11:21.6979996Z > Task :capacitor-android:extractDeepLinksDebug
+2026-12-22T21:11:22.2916604Z > Task :capacitor-android:mapDebugSourceSetPaths
+2026-12-22T21:11:22.3902019Z > Task :capacitor-android:processDebugManifest
+2026-12-22T21:11:22.3904784Z > Task :capacitor-android:compileDebugLibraryResources
+2026-12-22T21:11:22.4906118Z > Task :app:mergeDebugResources
+2026-12-22T21:11:22.6910147Z > Task :app:processDebugMainManifest
+2026-12-22T21:11:22.8948256Z > Task :app:processDebugManifest
+2026-12-22T21:11:22.8969490Z > Task :app:preDebugUnitTestBuild UP-TO-DATE
+2026-12-22T21:11:22.9021875Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-22T21:11:22.9060710Z > Task :capacitor-android:generateDebugAssets UP-TO-DATE
+2026-12-22T21:11:22.9092716Z > Task :app:javaPreCompileDebugUnitTest
+2026-12-22T21:11:22.9119865Z > Task :capacitor-android:mergeDebugAssets
+2026-12-22T21:11:22.9910480Z > Task :app:mergeDebugAssets
+2026-12-22T21:11:22.9919839Z > Task :app:processDebugManifestForPackage
+2026-12-22T21:11:24.3950592Z > Task :app:processDebugResources
+2026-12-22T21:11:25.3980287Z > Task :app:mergeDebugUnitTestManifest
+2026-12-22T21:11:25.4930419Z > Task :app:packageDebugUnitTestForUnitTest
+2026-12-22T21:11:25.4959775Z > Task :app:processDebugUnitTestManifest
+2026-12-22T21:11:25.4989667Z > Task :app:generateDebugUnitTestConfig
+2026-12-22T21:11:25.5902116Z > Task :capacitor-android:bundleLibRuntimeToJarDebug
+2026-12-22T21:11:25.5904444Z > Task :capacitor-android:processDebugJavaRes
+2026-12-22T21:11:30.2919190Z e: file:///home/runner/work/GPS-Buddy/GPS-Buddy/android/app/src/main/kotlin/com/phoenixtear/gpsbuddy/record/GpsSource.kt:131:61 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'AltitudeConverter?'.
+2026-12-22T21:11:30.2920904Z 
+2026-12-22T21:11:30.2921294Z > Task :app:compileDebugKotlin FAILED
+2026-12-22T21:11:30.3901178Z 
+2026-12-22T21:11:30.3904346Z [Incubating] Problems report is available at: file:///home/runner/work/GPS-Buddy/GPS-Buddy/android/build/reports/problems/problems-report.html
+2026-12-22T21:11:30.3906071Z 
+2026-12-22T21:11:30.3910095Z 
+2026-12-22T21:11:30.3911037Z Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+2026-12-22T21:11:30.3911917Z 
+2026-12-22T21:11:30.3913107Z You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+2026-12-22T21:11:30.3914221Z 
+2026-12-22T21:11:30.3915736Z For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+2026-12-22T21:11:30.3917304Z 39 actionable tasks: 39 executed
+2026-12-22T21:11:30.3920356Z FAILURE: Build failed with an exception.
+2026-12-22T21:11:30.3920752Z 
+2026-12-22T21:11:30.3920966Z * What went wrong:
+2026-12-22T21:11:30.3922086Z Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+2026-12-22T21:11:30.3924084Z > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+2026-12-22T21:11:30.3925458Z    > Compilation error. See log for more details
+2026-12-22T21:11:30.3925860Z 
+2026-12-22T21:11:30.3926025Z * Try:
+2026-12-22T21:11:30.3926633Z > Run with --stacktrace option to get the stack trace.
+2026-12-22T21:11:30.3931748Z > Run with --info or --debug option to get more log output.
+2026-12-22T21:11:30.3932786Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-22T21:11:30.3933683Z > Get more help at https://help.gradle.org.
+2026-12-22T21:11:30.3934073Z 
+2026-12-22T21:11:30.3934285Z BUILD FAILED in 58s
+2026-12-22T21:11:30.8300578Z ##[error]Process completed with exit code 1.
+2026-12-22T21:11:30.8366223Z ##[group]Run rm -f "$RUNNER_TEMP/signing.p12"
+2026-12-22T21:11:30.8366642Z [36;1mrm -f "$RUNNER_TEMP/signing.p12"[0m
+2026-12-22T21:11:30.8408043Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T21:11:30.8408429Z env:
+2026-12-22T21:11:30.8408653Z   APP_VERSION: 1.0.8
+2026-12-22T21:11:30.8409241Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T21:11:30.8409794Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-22T21:11:30.8410202Z   MAVEN_ARGS: -ntp
+2026-12-22T21:11:30.8410442Z ##[endgroup]
+2026-12-22T21:11:30.8598909Z Post job cleanup.
+2026-12-22T21:11:30.9582763Z Post job cleanup.
