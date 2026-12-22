@@ -1,0 +1,17 @@
+# Acceptance list for the first version
+
+Browser tests: `npm run test:browser` (file `tests/browser/run.mjs`, screenshots in `tests/output`). Kotlin tests: `android/app/src/test/kotlin`.
+Emulator: results of each build are in the branch `ci-logs` as `<commit>/emulator-recorder.txt` and `<commit>/emulator-app.txt`.
+
+1. **The newest build is green and gives a signed APK.** Proof: `status.json` of the newest commit in `ci-logs`, and `node scripts/verify-release.mjs`, which downloads the APK and compares checksum and certificate with SIGNING.md.
+2. **The app opens to a globe without internet on the first launch.** Proof: browser test "first". EMULATOR_2
+3. **A demo flight Delhi to Leh plays from start to finish with terrain, plane, trail and live numbers.** Proof: browser test "flight" (`flight-*.png`). EMULATOR_3 NEEDS PHONE TEST for smoothness: PHONE_TESTS.md, part 1.
+4. **The same demo works with the network blocked after the route was downloaded.** Proof: browser test "offlineflight": downloads the map with the buttons of the app, blocks the network, plays the whole flight, finds no hole (`offline-*.png`). NEEDS PHONE TEST with a real download: PHONE_TESTS.md, part 3.
+5. **GPS gaps are shown as estimated and are not in the statistics.** Proof: browser test "flight" (label "Estimated - no GPS for ...", coverage below 100 %), unit tests `gaps.test.ts` and `stats.test.ts` ("counts a gap as straight distance but not as GPS coverage"), Kotlin `VectorTest.followsTheSharedVectors`. A gap counts only as the straight line between its two real ends.
+6. **A recording survives the screen being off, the app being swiped away and the process being killed.** Proof: Kotlin `EngineTest.continuesTheSameJourneyAfterTheProcessWasKilled`. EMULATOR_6 NEEDS PHONE TEST, because phone makers add their own battery limits: PHONE_TESTS.md, part 2.
+7. **A stamped and a clean photo are saved, with correct EXIF data, in all three styles.** Proof: browser test "camera" (`camera-minimal.png`, `camera-cockpit.png`, `camera-boarding.png`), `node tests/browser/stamps.mjs` (`stamps.png`: bright, dark, portrait, landscape), Kotlin `FilesTest.writesPlaceAltitudeSpeedAndTimeIntoThePhoto`. EMULATOR_7 NEEDS PHONE TEST with a real camera: PHONE_TESTS.md, parts 1 and 2.
+8. **Journeys can be opened, replayed, exported as GPX, backed up and restored without differences.** Proof: browser test "journeys", Kotlin `FilesTest.restoresABackupWithoutAnyDifference`. EMULATOR_8
+9. **Every screen was checked in light, dark and cabin mode.** Proof: browser tests "theme-light/dark/cabin", "theme2-light/dark/cabin" and "sizes" (`t-*.png`, `u-*.png`, `s-*.png`), looked at in two rounds. Changes after round 2: dim camera in cabin mode, larger buttons, two rows of modes on narrow phones.
+10. **The 14-hour flight stays healthy.** Proof: `tests/browser/long-flight.mjs` (memory +8 MB, reopened in 1 s, drawing a picture costs 6 ms at the start and at the end), Kotlin `EngineTest.aFlightOf14HoursStaysHealthy`. NEEDS PHONE TEST for battery and heat: PHONE_TESTS.md, part 4.
+11. **No secret and no personal data in the repository or its history.** Proof: search through all commits of `main` and `ci-logs` for private keys, key data, tokens, email addresses and folder names of the PC: 0 hits. `signing/` is ignored and never appeared in a commit.
+12. **Sections B to L and P were reviewed by a separate subagent.** Proof: REVIEW-1.md with 25 findings and what was done about each.

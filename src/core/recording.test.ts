@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FixFilter } from './filter';
-import { gapLabel, positionDuringGap } from './gaps';
+import { gapLabel, positionDuringGap, runningMs } from './gaps';
 import { destination, distance, greatCircleLine } from './geo';
 import { FLAG, type Point, type RawFix } from './model';
 import { computeStats } from './stats';
@@ -160,4 +160,14 @@ describe('statistics', () => {
     expect(s.coveragePct).toBe(100);
   });
   it('handles an empty journey', () => expect(computeStats([])).toMatchObject({ distanceM: 0, maxAltM: null, avgSpeedMps: null, coveragePct: 0 }));
+});
+
+describe('running time', () => {
+  it('does not change when the clock of the phone is set to another time', () => {
+    // Start at 0:00:00, first position after 40 s, last one 2 hours later and 5 s old.
+    expect(runningMs({ mono: 500_000 }, { mono: 7_700_000 }, 5000, 40_000)).toBe(7_245_000);
+    // The phone's clock was wrong by hours when the journey began.
+    expect(runningMs({ mono: 500_000 }, { mono: 560_000 }, 0, -7_200_000)).toBe(60_000);
+    expect(runningMs({ mono: 500_000 }, { mono: 560_000 }, 0, 19_800_000)).toBe(60_000);
+  });
 });

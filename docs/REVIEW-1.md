@@ -20,7 +20,7 @@ A subagent that did not write the code read commit 10e82b6 on 2026-12-23. It fou
 | 14 | Estimated position could jump sideways | Fixed, unit test |
 | 15 | Full storage could end the recorder | Fixed: errors are caught, the position is stored first |
 | 16 | "Show where I am" never switched GPS off | Fixed |
-| 17 | Wrong phone clock gave wrong ages | Fixed for ages. The running time on the screen still uses the phone clock, the saved duration does not |
+| 17 | Wrong phone clock gave wrong ages | Fixed: ages, running time and duration use the clock of the positions, unit test |
 | 18 | False gaps while standing still | Fixed |
 | 19 | Setting without effect: map from the internet | Fixed: now a switch in Settings |
 | 20 | Driving view disappeared in a tunnel | Fixed, browser test "glance" |

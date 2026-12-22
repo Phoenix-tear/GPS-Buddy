@@ -1,6 +1,6 @@
 // The journey that is being recorded now: map, numbers and state. Works the same for real GPS and demos.
 import { greatCircleLine, type LatLon } from '../core/geo';
-import { gapLabel, positionDuringGap, type Position } from '../core/gaps';
+import { gapLabel, positionDuringGap, type Position, runningMs } from '../core/gaps';
 import type { Point } from '../core/model';
 import { Motion } from '../core/motion';
 import { climbRate, distanceLeft, gpsQuality, secondsLeft, type Quality } from '../core/numbers';
@@ -61,6 +61,9 @@ class LiveSession {
   private queued: StoredPoint[] = [];
   private lastAt = 0;
   private lastAge = 0;
+  private first: StoredPoint | null = null;
+  /** When this journey was first seen on the screen, and how long it had been running then. */
+  private seen = { at: 0, ran: 0 };
   private gpsAt = 0;
   private route: LatLon[] | null = null;
   private world: World | null = null;
@@ -119,6 +122,8 @@ class LiveSession {
       this.lastId = 0;
       this.recent = [];
       this.pending = [];
+      this.first = null;
+      this.seen = { at: performance.now(), ran: Math.max(0, Date.now() - s.journey.startedAt) };
       this.motion = new Motion(s.journey.mode === 'plane');
       this.route = s.journey.plannedRoute ?? (s.journey.origin && s.journey.destination ? greatCircleLine([s.journey.origin, s.journey.destination], 50_000) : null);
       await this.load(s.journey, true);
@@ -152,6 +157,7 @@ class LiveSession {
   private accept(p: StoredPoint, silent = false): void {
     if (p.id <= this.lastId) return;
     this.lastId = p.id;
+    this.first ??= p;
     this.recent.push(p);
     if (this.recent.length > RECENT) this.recent.shift();
     this.lastAt = performance.now();
@@ -167,6 +173,13 @@ class LiveSession {
     const last = this.recent.at(-1);
     if (!last) return 0;
     return this.demo ? this.demo.mono - last.mono : performance.now() - this.lastAt + this.lastAge;
+  }
+
+  private elapsed(j: Journey, clock: number): number {
+    if (this.demo) return Math.max(0, clock - j.startedAt);
+    const last = this.recent.at(-1);
+    if (this.first && last) return runningMs(this.first, last, this.ageMs(), this.first.t - j.startedAt);
+    return this.seen.ran + performance.now() - this.seen.at;
   }
 
   private drawAll(): void {
@@ -234,7 +247,7 @@ class LiveSession {
       point: p, position, gapText: gapLabel(position),
       altitude: real?.altMsl ?? null, speed: real?.speed ?? null, heading: real?.heading ?? null,
       left, arrival: seconds === null ? null : clock + seconds * 1000,
-      elapsedMs: Math.max(0, clock - j.startedAt), travelledM: this.travelled(j),
+      elapsedMs: this.elapsed(j, clock), travelledM: this.travelled(j),
       climb: real ? climbRate(this.recent) : null,
       aboveGround: real?.altMsl != null && ground !== null ? Math.max(0, real.altMsl - ground) : null,
       city: city && { name: city.name, distanceM: city.distanceM }, country: at && this.world ? (this.world.countryAt(at)?.name ?? 'Open sea') : null,

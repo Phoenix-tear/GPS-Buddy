@@ -34,6 +34,16 @@ export function positionDuringGap(last: Point, ageMs: number, route: readonly La
   return { kind: 'estimated', ageMs, at: destination(last, last.heading, travelled), heading: last.heading };
 }
 
+/**
+ * How long a journey has been running, measured with the monotonic clock of the positions. The phone's own clock may be set
+ * to another time during a flight. `waitedMs` is the time from Start to the first position.
+ */
+export function runningMs(first: { mono: number }, last: { mono: number }, ageMs: number, waitedMs: number): number {
+  // More than an hour of waiting means that the phone's clock was wrong at the start.
+  const waited = waitedMs >= 0 && waitedMs <= 3_600_000 ? waitedMs : 0;
+  return Math.max(0, last.mono - first.mono) + Math.max(0, ageMs) + waited;
+}
+
 export function gapLabel(p: Position): string | null {
   if (p.kind === 'live') return null;
   const age = p.ageMs < 60_000 ? `${Math.floor(p.ageMs / 1000)} s` : `${Math.floor(p.ageMs / 60_000)} min`;
