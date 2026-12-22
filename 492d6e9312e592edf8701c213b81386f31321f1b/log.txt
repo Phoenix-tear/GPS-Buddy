@@ -1,0 +1,399 @@
+2026-12-22T22:41:52.1985645Z ##[group]Create AVD
+2026-12-22T22:41:52.1986186Z Creating AVD.
+2026-12-22T22:41:52.1997559Z [command]/usr/bin/sh -c \echo no | avdmanager create avd --force -n test --package 'system-images;android-35;google_apis;x86_64' --device 'pixel_6'
+2026-12-22T22:41:52.7385062Z Loading local repository...                                                     
+2026-12-22T22:41:52.7386140Z [=========                              ] 25% Loading local repository...       
+2026-12-22T22:41:52.7387471Z [=========                              ] 25% Fetch remote repository...        
+2026-12-22T22:41:52.7388476Z [=======================================] 100% Fetch remote repository...       
+2026-12-22T22:41:53.1944807Z Auto-selecting single ABI x86_64
+2026-12-22T22:41:53.5088520Z [command]/usr/bin/sh -c \printf 'hw.cpu.ncore=2\n' >> /home/runner/.android/avd/test.avd/config.ini
+2026-12-22T22:41:53.5106172Z ##[endgroup]
+2026-12-22T22:41:53.5107461Z ##[group]Launch Emulator
+2026-12-22T22:41:53.5107802Z Starting emulator.
+2026-12-22T22:41:53.5116094Z [command]/usr/bin/sh -c \/usr/local/lib/android/sdk/emulator/emulator -port 5554 -avd test -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated &
+2026-12-22T22:41:53.5210695Z INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+2026-12-22T22:41:53.5211189Z INFO         | Graphics backend: gfxstream
+2026-12-22T22:41:53.5211595Z INFO         | Found systemPath /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64/
+2026-12-22T22:41:53.5578417Z INFO         | Saving last run QEMU version for the AVD to 2
+2026-12-22T22:41:53.5579047Z INFO         | Increasing RAM size to 2560MB
+2026-12-22T22:41:53.5579823Z ##############################################################################
+2026-12-22T22:41:53.5580420Z ##                        WARNING - ACTION REQUIRED                         ##
+2026-12-22T22:41:53.5581038Z ##  Consider using the '-metrics-collection' flag to help improve the       ##
+2026-12-22T22:41:53.5581602Z ##  emulator by sending anonymized usage data. Or use the '-no-metrics'     ##
+2026-12-22T22:41:53.5582164Z ##  flag to bypass this warning and turn off the metrics collection.        ##
+2026-12-22T22:41:53.5582777Z ##  In a future release this warning will turn into a one-time blocking     ##
+2026-12-22T22:41:53.5583367Z ##  prompt to ask for explicit user input regarding metrics collection.     ##
+2026-12-22T22:41:53.5583865Z ##                                                                          ##
+2026-12-22T22:41:53.5584476Z ##  Please see '-help-metrics-collection' for more details. You can use     ##
+2026-12-22T22:41:53.5584975Z ##  '-metrics-to-file' or '-metrics-to-console' flags to see what type of   ##
+2026-12-22T22:41:53.5585414Z ##  data is being collected by emulator as part of usage statistics.        ##
+2026-12-22T22:41:53.5585745Z ##############################################################################
+2026-12-22T22:41:53.5586064Z INFO         | Guest GLES Driver: Auto (ext controls)
+2026-12-22T22:41:53.5586473Z INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader
+2026-12-22T22:41:53.5586901Z INFO         | Checking system compatibility:
+2026-12-22T22:41:53.5587200Z INFO         |   Checking: hasSufficientDiskSpace
+2026-12-22T22:41:53.5587551Z INFO         |      Ok: Disk space requirements to run avd: `test` are met
+2026-12-22T22:41:53.5587928Z INFO         |   Checking: hasSufficientHwGpu
+2026-12-22T22:41:53.5588411Z INFO         |      Ok: Hardware GPU compatibility checks are not required
+2026-12-22T22:41:53.5588749Z INFO         |   Checking: hasSufficientSystem
+2026-12-22T22:41:53.5589052Z INFO         |      Ok: System requirements to run avd: `test` are met
+2026-12-22T22:41:53.5589679Z WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
+2026-12-22T22:41:54.0350383Z ERROR        | Unable to connect to adb daemon on port: 5037
+2026-12-22T22:41:54.0380797Z INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 2447
+2026-12-22T22:41:54.0382001Z INFO         | Initializing gfxstream backend
+2026-12-22T22:41:54.0390383Z INFO         | startOpenglesRendererImpl: gpu info
+2026-12-22T22:41:54.0390992Z INFO         | 
+2026-12-22T22:41:54.0393215Z INFO         | initIcdPaths: ICD set to 'swiftshader', using Swiftshader ICD
+2026-12-22T22:41:54.0394002Z INFO         | Setting ICD filenames for the loader = /usr/local/lib/android/sdk/emulator/lib64/vulkan/vk_swiftshader_icd.json
+2026-12-22T22:41:54.0400217Z INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so]
+2026-12-22T22:41:54.0401018Z INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so.1]
+2026-12-22T22:41:54.0401568Z INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so]
+2026-12-22T22:41:54.0402064Z INFO         | Added library: /usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so
+2026-12-22T22:41:54.1158602Z INFO         | Selecting Vulkan device: SwiftShader Device (Subzero), Version: 1.3.0
+2026-12-22T22:41:54.1159618Z INFO         | Using Vulkan externalMemoryMode: OpaqueFd for VkEmulation
+2026-12-22T22:41:54.1625528Z INFO         | Format VK_FORMAT_G10X6_B10X6R10X6_2PLANE_422_UNORM_3PACK16 does not support YCbCr sampler conversion
+2026-12-22T22:41:54.1651878Z INFO         | SharedLibrary::open for [libX11]
+2026-12-22T22:41:54.1652568Z WARNING      | Could not open libX11.so, try libX11.so.6
+2026-12-22T22:41:54.1652963Z INFO         | SharedLibrary::open for [libX11.so.6]
+2026-12-22T22:41:54.1653489Z INFO         | SharedLibrary::open for [libX11-xcb]
+2026-12-22T22:41:54.1653942Z WARNING      | Could not open libX11-xcb.so, try libX11-xcb.so.1
+2026-12-22T22:41:54.1654422Z INFO         | SharedLibrary::open for [libX11-xcb.so.1]
+2026-12-22T22:41:54.1668789Z INFO         | queryConfigs: Host EGL config 0x10 was not added
+2026-12-22T22:41:54.1669309Z INFO         | queryConfigs: Host EGL config 0x11 was not added
+2026-12-22T22:41:54.1669780Z INFO         | queryConfigs: Host EGL config 0x12 was not added
+2026-12-22T22:41:54.1670241Z INFO         | queryConfigs: Host EGL config 0x13 was not added
+2026-12-22T22:41:54.1670749Z INFO         | queryConfigs: Host EGL config 0x14 was not added
+2026-12-22T22:41:54.1671179Z INFO         | queryConfigs: Host EGL config 0x15 was not added
+2026-12-22T22:41:54.1671626Z INFO         | queryConfigs: Host EGL config 0x17 was not added
+2026-12-22T22:41:54.1672038Z INFO         | queryConfigs: Host EGL config 0x18 was not added
+2026-12-22T22:41:54.1672425Z INFO         | queryConfigs: Host EGL config 0x19 was not added
+2026-12-22T22:41:54.1672775Z INFO         | queryConfigs: Host EGL config 0x1a was not added
+2026-12-22T22:41:54.1673144Z INFO         | queryConfigs: Host EGL config 0x1b was not added
+2026-12-22T22:41:54.1673652Z INFO         | queryConfigs: Host EGL config 0x1c was not added
+2026-12-22T22:41:54.1674142Z INFO         | queryConfigs: Host EGL config 0x1d was not added
+2026-12-22T22:41:54.1676143Z INFO         | queryConfigs: Host EGL config 0x1e was not added
+2026-12-22T22:41:54.1676664Z INFO         | queryConfigs: Host EGL config 0x1f was not added
+2026-12-22T22:41:54.1677043Z INFO         | queryConfigs: Host EGL config 0x21 was not added
+2026-12-22T22:41:54.1677560Z INFO         | queryConfigs: Host EGL config 0x22 was not added
+2026-12-22T22:41:54.1677953Z INFO         | queryConfigs: Host EGL config 0x23 was not added
+2026-12-22T22:41:54.1678581Z INFO         | queryConfigs: Host EGL config 0x24 was not added
+2026-12-22T22:41:54.1678916Z INFO         | queryConfigs: Host EGL config 0x25 was not added
+2026-12-22T22:41:54.1679292Z INFO         | queryConfigs: Host EGL config 0x26 was not added
+2026-12-22T22:41:54.1679620Z INFO         | queryConfigs: Host EGL config 0x27 was not added
+2026-12-22T22:41:54.1679926Z INFO         | queryConfigs: Host EGL config 0x28 was not added
+2026-12-22T22:41:54.1680601Z INFO         | queryConfigs: Host EGL config 0x29 was not added
+2026-12-22T22:41:54.1680916Z INFO         | queryConfigs: Host EGL config 0x2a was not added
+2026-12-22T22:41:54.1681242Z INFO         | queryConfigs: Host EGL config 0x2b was not added
+2026-12-22T22:41:54.1681582Z INFO         | queryConfigs: Host EGL config 0x2c was not added
+2026-12-22T22:41:54.1681922Z INFO         | queryConfigs: Host EGL config 0x2d was not added
+2026-12-22T22:41:54.1682248Z INFO         | queryConfigs: Host EGL config 0x2e was not added
+2026-12-22T22:41:54.1682626Z INFO         | queryConfigs: Host EGL config 0x2f was not added
+2026-12-22T22:41:54.1682974Z INFO         | queryConfigs: Host EGL config 0x30 was not added
+2026-12-22T22:41:54.1683312Z INFO         | queryConfigs: Host EGL config 0x31 was not added
+2026-12-22T22:41:54.1683634Z INFO         | queryConfigs: Host EGL config 0x32 was not added
+2026-12-22T22:41:54.1683966Z INFO         | queryConfigs: Host EGL config 0x33 was not added
+2026-12-22T22:41:54.1684304Z INFO         | queryConfigs: Host EGL config 0x35 was not added
+2026-12-22T22:41:54.1684645Z INFO         | queryConfigs: Host EGL config 0x36 was not added
+2026-12-22T22:41:54.1684979Z INFO         | queryConfigs: Host EGL config 0x37 was not added
+2026-12-22T22:41:54.1685297Z INFO         | queryConfigs: Host EGL config 0x38 was not added
+2026-12-22T22:41:54.1685652Z INFO         | queryConfigs: Host EGL config 0x39 was not added
+2026-12-22T22:41:54.1685955Z INFO         | queryConfigs: Host EGL config 0x3a was not added
+2026-12-22T22:41:54.1686286Z INFO         | queryConfigs: Host EGL config 0x3b was not added
+2026-12-22T22:41:54.1686643Z INFO         | queryConfigs: Host EGL config 0x3c was not added
+2026-12-22T22:41:54.1686969Z INFO         | queryConfigs: Host EGL config 0x3d was not added
+2026-12-22T22:41:54.1687288Z INFO         | queryConfigs: Host EGL config 0x3f was not added
+2026-12-22T22:41:54.1687591Z INFO         | queryConfigs: Host EGL config 0x40 was not added
+2026-12-22T22:41:54.1688290Z INFO         | queryConfigs: Host EGL config 0x41 was not added
+2026-12-22T22:41:54.1688655Z INFO         | queryConfigs: Host EGL config 0x42 was not added
+2026-12-22T22:41:54.1689004Z INFO         | queryConfigs: Host EGL config 0x43 was not added
+2026-12-22T22:41:54.1689358Z INFO         | queryConfigs: Host EGL config 0x44 was not added
+2026-12-22T22:41:54.1689685Z INFO         | queryConfigs: Host EGL config 0x45 was not added
+2026-12-22T22:41:54.1690038Z INFO         | queryConfigs: Host EGL config 0x46 was not added
+2026-12-22T22:41:54.1690371Z INFO         | queryConfigs: Host EGL config 0x47 was not added
+2026-12-22T22:41:54.1690732Z INFO         | queryConfigs: Host EGL config 0x48 was not added
+2026-12-22T22:41:54.1691055Z INFO         | queryConfigs: Host EGL config 0x49 was not added
+2026-12-22T22:41:54.1691381Z INFO         | queryConfigs: Host EGL config 0x4a was not added
+2026-12-22T22:41:54.1691762Z INFO         | queryConfigs: Host EGL config 0x4b was not added
+2026-12-22T22:41:54.1692079Z INFO         | queryConfigs: Host EGL config 0x1 was not added
+2026-12-22T22:41:54.1692423Z INFO         | queryConfigs: Host EGL config 0x2 was not added
+2026-12-22T22:41:54.1692746Z INFO         | queryConfigs: Host EGL config 0x3 was not added
+2026-12-22T22:41:54.1693118Z INFO         | queryConfigs: Host EGL config 0x5 was not added
+2026-12-22T22:41:54.1693510Z INFO         | queryConfigs: Host EGL config 0x6 was not added
+2026-12-22T22:41:54.1693820Z INFO         | queryConfigs: Host EGL config 0x7 was not added
+2026-12-22T22:41:54.1694204Z INFO         | queryConfigs: Host EGL config 0x8 was not added
+2026-12-22T22:41:54.1694561Z INFO         | queryConfigs: Host EGL config 0xa was not added
+2026-12-22T22:41:54.1694905Z INFO         | queryConfigs: Host EGL config 0xb was not added
+2026-12-22T22:41:54.1695218Z INFO         | queryConfigs: Host EGL config 0xc was not added
+2026-12-22T22:41:54.1695561Z INFO         | queryConfigs: Host EGL config 0xd was not added
+2026-12-22T22:41:54.1695960Z INFO         | queryConfigs: Host EGL config 0xe was not added
+2026-12-22T22:41:54.1696278Z INFO         | queryConfigs: Host EGL config 0xf was not added
+2026-12-22T22:41:54.1732464Z INFO         | Initializing VkEmulation features:
+2026-12-22T22:41:54.1732997Z INFO         |     glInteropSupported: false
+2026-12-22T22:41:54.1733399Z INFO         |     useDeferredCommands: true
+2026-12-22T22:41:54.1733709Z INFO         |     createResourceWithRequirements: true
+2026-12-22T22:41:54.1734015Z INFO         |     useVulkanComposition: false
+2026-12-22T22:41:54.1734602Z INFO         |     useVulkanNativeSwapchain: false
+2026-12-22T22:41:54.1734910Z INFO         |     enable guestRenderDoc: false
+2026-12-22T22:41:54.1735215Z INFO         |     enable Ycbcr emulation: false
+2026-12-22T22:41:54.1735497Z INFO         |     guestVulkanOnly: false
+2026-12-22T22:41:54.1735809Z INFO         |     useDedicatedAllocations: false
+2026-12-22T22:41:54.1736133Z INFO         |     guestVulkanMaxApiVersion: 1.3.0
+2026-12-22T22:41:54.1736458Z INFO         |     enableProtectedMemoryEmulation: false
+2026-12-22T22:41:54.1737565Z INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+2026-12-22T22:41:54.1739715Z INFO         | Graphics Adapter Vendor Google (Google Inc.)
+2026-12-22T22:41:54.1740311Z INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)
+2026-12-22T22:41:54.1740845Z INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+2026-12-22T22:41:54.1742272Z INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+2026-12-22T22:41:54.1743682Z INFO         | Graphics Device Extensions N/A
+2026-12-22T22:41:54.1743971Z INFO         | Disabling sparse binding feature support
+2026-12-22T22:41:54.1816831Z INFO         | Sending adb public key [QAAAAHHwU7dvL9ZLciE66FpFDfI9rn54znO3BgUYj2VAaExRMiLOaaBwps0z1hBSihLI7oTBZ3AznnkgRRXKgpXYfRBg0OK+fApk41agVLe0OWgHKjRHNPYhma9XzQb8sKspbxKsxZUJwgIfIFxxTejt5Wp9EKHjC2KMs4x0jAYKZ6v8vDZGPMsCO6IiaTgQgnz6T1Ef4sdAFeIA/InwxM+YLTjNYXcYtl7QSfRz2nhfuHZmZ5tgbFPpS7c8sxsSe5675Li+nondQMj/ZSZhNR5yzF/MaVy7a+Ggu0pNa+i+xD5R6lDCPnIADIR941fVSqVCLnkF+TfPFdSPsLUrPRlUsvOHJBewE6MT7PdaVUcqOK4ESbVjm80Bk/zcDsDaZeOvtnCRKlvtaq503gXuiJ8VoGXCQ+Nf8VSJGsdzaDvDkoOCpmN59OfWHMZTOt1364XamQAswpI5dIoTwsAlC+Abk4diqlEoJv8xFbkQb/kFSIMifu7iqWJYJuC6loYQH6WTva8/VJs8Q+ecJfI4U6SZUB5g4JE1gx4zZsn+zlZAZDHD3Kz3Kxehw6x1ztwMsajNvCH58BYKUCqNSWQG1qzwfNcFOtHfMW3Miv/JN/vt8ZzPZUklm5rScU3R3qfy8hIAL+SEjA9XFzf4cs606bYxa2onKNqq77LE2t5IwF7b79tWaoLxMAEAAQA= runner@unknown]
+2026-12-22T22:41:54.1819455Z INFO         | Userspace boot properties:
+2026-12-22T22:41:54.1819921Z INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+2026-12-22T22:41:54.1820306Z INFO         |   androidboot.dalvik.vm.heapsize=576m
+2026-12-22T22:41:54.1820669Z INFO         |   androidboot.debug.hwui.renderer=skiagl
+2026-12-22T22:41:54.1820997Z INFO         |   androidboot.debug.sf.nobootanimation=1
+2026-12-22T22:41:54.1821324Z INFO         |   androidboot.hardware=ranchu
+2026-12-22T22:41:54.1821639Z INFO         |   androidboot.hardware.gltransport=pipe
+2026-12-22T22:41:54.1821981Z INFO         |   androidboot.hardware.vulkan=ranchu
+2026-12-22T22:41:54.1822297Z INFO         |   androidboot.logcat=*:V
+2026-12-22T22:41:54.1822719Z INFO         |   androidboot.opengles.version=196608
+2026-12-22T22:41:54.1823010Z INFO         |   androidboot.qemu=1
+2026-12-22T22:41:54.1825421Z INFO         |   androidboot.qemu.adb.pubkey=QAAAAHHwU7dvL9ZLciE66FpFDfI9rn54znO3BgUYj2VAaExRMiLOaaBwps0z1hBSihLI7oTBZ3AznnkgRRXKgpXYfRBg0OK+fApk41agVLe0OWgHKjRHNPYhma9XzQb8sKspbxKsxZUJwgIfIFxxTejt5Wp9EKHjC2KMs4x0jAYKZ6v8vDZGPMsCO6IiaTgQgnz6T1Ef4sdAFeIA/InwxM+YLTjNYXcYtl7QSfRz2nhfuHZmZ5tgbFPpS7c8sxsSe5675Li+nondQMj/ZSZhNR5yzF/MaVy7a+Ggu0pNa+i+xD5R6lDCPnIADIR941fVSqVCLnkF+TfPFdSPsLUrPRlUsvOHJBewE6MT7PdaVUcqOK4ESbVjm80Bk/zcDsDaZeOvtnCRKlvtaq503gXuiJ8VoGXCQ+Nf8VSJGsdzaDvDkoOCpmN59OfWHMZTOt1364XamQAswpI5dIoTwsAlC+Abk4diqlEoJv8xFbkQb/kFSIMifu7iqWJYJuC6loYQH6WTva8/VJs8Q+ecJfI4U6SZUB5g4JE1gx4zZsn+zlZAZDHD3Kz3Kxehw6x1ztwMsajNvCH58BYKUCqNSWQG1qzwfNcFOtHfMW3Miv/JN/vt8ZzPZUklm5rScU3R3qfy8hIAL+SEjA9XFzf4cs606bYxa2onKNqq77LE2t5IwF7b79tWaoLxMAEAAQA= runner@unknown
+2026-12-22T22:41:54.1827881Z INFO         |   androidboot.qemu.avd_name=test
+2026-12-22T22:41:54.1828387Z INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+2026-12-22T22:41:54.1828717Z INFO         |   androidboot.qemu.camera_protocol_ver=1
+2026-12-22T22:41:54.1829080Z INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+2026-12-22T22:41:54.1829455Z INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+2026-12-22T22:41:54.1829789Z INFO         |   androidboot.qemu.gltransport.name=pipe
+2026-12-22T22:41:54.1830155Z INFO         |   androidboot.qemu.hwcodec.avcdec=2
+2026-12-22T22:41:54.1830464Z INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+2026-12-22T22:41:54.1830788Z INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+2026-12-22T22:41:54.1831163Z INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+2026-12-22T22:41:54.1831551Z INFO         |   androidboot.qemu.skin=1080x2400
+2026-12-22T22:41:54.1831852Z INFO         |   androidboot.qemu.virtiowifi=1
+2026-12-22T22:41:54.1832135Z INFO         |   androidboot.qemu.vsync=60
+2026-12-22T22:41:54.1832446Z INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+2026-12-22T22:41:54.1832952Z INFO         |   androidboot.vbmeta.digest=b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264
+2026-12-22T22:41:54.1833363Z INFO         |   androidboot.vbmeta.hash_alg=sha256
+2026-12-22T22:41:54.1833664Z INFO         |   androidboot.vbmeta.size=6720
+2026-12-22T22:41:54.1833961Z INFO         |   androidboot.veritymode=enforcing
+2026-12-22T22:41:54.1946161Z WARNING: cannnot unmap ptr 0x7f8be9201000 as it is in the protected range from 0x7f8b49200000 to 0x7f8be9400000
+2026-12-22T22:41:54.2148875Z INFO         | Monitoring duration of emulator setup.
+2026-12-22T22:41:55.2128643Z INFO         | Activated packet streamer for bluetooth emulation
+2026-12-22T22:41:55.2134503Z INFO         | Successfully initialized netsim WiFi
+2026-12-22T22:41:55.2171667Z INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+2026-12-22T22:41:55.2172423Z INFO         | setDisplayActiveConfig: id:0, 1080x2400
+2026-12-22T22:41:55.2173102Z INFO         | emulatorSetupEnvironment: Environment scene is not required
+2026-12-22T22:41:55.2239201Z USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+2026-12-22T22:41:55.2340247Z WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+2026-12-22T22:41:55.3214630Z WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+2026-12-22T22:42:03.5158072Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:03.5183323Z * daemon not running; starting now at tcp:5037
+2026-12-22T22:42:03.5764166Z * daemon started successfully
+2026-12-22T22:42:03.5767035Z adb: device offline
+2026-12-22T22:42:03.5771816Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-12-22T22:42:05.5810881Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:05.5840987Z adb: device offline
+2026-12-22T22:42:05.5859648Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-12-22T22:42:07.5890700Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:07.6090516Z 
+2026-12-22T22:42:09.6133680Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:09.6363929Z 
+2026-12-22T22:42:11.6429041Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:11.6684729Z 
+2026-12-22T22:42:13.6740338Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:13.6960248Z 
+2026-12-22T22:42:15.7151156Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:15.7423850Z 
+2026-12-22T22:42:17.7435292Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:17.7872372Z 
+2026-12-22T22:42:19.7911531Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:19.8146112Z 
+2026-12-22T22:42:21.8188051Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:21.8376312Z 
+2026-12-22T22:42:23.8405057Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:23.8589804Z 
+2026-12-22T22:42:25.1846052Z INFO         | Boot completed in 31642 ms
+2026-12-22T22:42:25.1849916Z INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+2026-12-22T22:42:25.8611526Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-22T22:42:25.8777966Z 1
+2026-12-22T22:42:25.8791209Z Emulator booted.
+2026-12-22T22:42:25.8832464Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell input keyevent 82
+2026-12-22T22:42:25.9871664Z Disabling animations.
+2026-12-22T22:42:25.9969846Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global window_animation_scale 0.0
+2026-12-22T22:42:26.0410495Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global transition_animation_scale 0.0
+2026-12-22T22:42:26.0729974Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global animator_duration_scale 0.0
+2026-12-22T22:42:26.1120941Z ##[endgroup]
+2026-12-22T22:42:26.1132677Z [command]/usr/bin/sh -c bash scripts/ci/emulator-all.sh
+2026-12-22T22:42:31.5867952Z Performing Streamed Install
+2026-12-22T22:42:31.5925812Z Success
+2026-12-22T22:42:31.7852723Z Starting: Intent { cmp=com.phoenixtear.gpsbuddy/.MainActivity }
+2026-12-22T22:42:34.2915388Z Status: ok
+2026-12-22T22:42:34.2939672Z LaunchState: COLD
+2026-12-22T22:42:34.2970551Z Activity: com.phoenixtear.gpsbuddy/.MainActivity
+2026-12-22T22:42:34.2980164Z TotalTime: 2372
+2026-12-22T22:42:34.2999647Z WaitTime: 2500
+2026-12-22T22:42:34.3029072Z Complete
+2026-12-22T22:42:42.0675201Z 2115
+2026-12-22T22:42:42.2450282Z EMULATOR TEST PASSED: installed, opened, first screen visible
+2026-12-22T22:43:13.8581701Z ok: app open (3 -> 11 points in 16 s)
+2026-12-22T22:44:02.9746292Z ok: screen off (15 -> 35 points in 40 s)
+2026-12-22T22:44:31.2189171Z ok: web view killed (39 -> 49 points in 20 s)
+2026-12-22T22:44:50.6054847Z FAILED: swiping the app away did not remove it
+2026-12-22T22:44:51.1009768Z 12-22 22:42:56.104   553   586 W ActivityManager: Slow operation: 426ms so far, now at startProcess: asking zygote to start proc
+2026-12-22T22:44:51.1020223Z 12-22 22:42:56.142   553   586 W ActivityManager: Slow operation: 463ms so far, now at startProcess: returned from zygote!
+2026-12-22T22:44:51.1039809Z 12-22 22:42:56.270   553  1891 W ActivityManager: Slow operation: 592ms so far, now at startProcess: done updating battery stats
+2026-12-22T22:44:51.1070140Z 12-22 22:42:56.270   553  1891 W ActivityManager: Slow operation: 592ms so far, now at startProcess: building log message
+2026-12-22T22:44:51.1091388Z 12-22 22:42:56.270   553  1891 I ActivityManager: Start proc 3487:com.google.android.healthconnect.controller/u0a193 for content provider {com.google.android.healthconnect.controller/com.android.healthconnect.controller.searchindexables.HealthConnectSearchIndexablesProvider}
+2026-12-22T22:44:51.1128438Z 12-22 22:42:56.270   553  1891 W ActivityManager: Slow operation: 592ms so far, now at startProcess: starting to update pids map
+2026-12-22T22:44:51.1155542Z 12-22 22:42:56.270   553  1891 W ActivityManager: Slow operation: 592ms so far, now at startProcess: done updating pids map
+2026-12-22T22:44:51.1178890Z 12-22 22:42:58.454   553   654 D ActivityManager: freezing 2514 com.android.externalstorage
+2026-12-22T22:44:51.1220775Z 12-22 22:42:58.570   553   654 D ActivityManager: freezing 3003 com.android.carrierdefaultapp
+2026-12-22T22:44:51.1252228Z 12-22 22:42:59.182   553  1890 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10137; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+2026-12-22T22:44:51.1275148Z 12-22 22:42:59.192   553  1890 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+2026-12-22T22:44:51.1276845Z 12-22 22:43:00.650   553   586 I ActivityManager: Start proc 3680:com.google.android.apps.messaging:rcs/u0a137 for service {com.google.android.apps.messaging/com.google.android.ims.service.JibeService}
+2026-12-22T22:44:51.1278002Z 12-22 22:43:01.427   553   654 D ActivityManager: freezing 2199 com.google.android.webview:webview_service
+2026-12-22T22:44:51.1278898Z 12-22 22:43:01.786   553   654 D ActivityManager: freezing 2621 com.android.chrome
+2026-12-22T22:44:51.1279787Z 12-22 22:43:02.364   553  1887 W ActivityManager: pid 1387 com.google.android.gms sent binder code 1 with flags 2 to frozen apps and got error -2147483646
+2026-12-22T22:44:51.1280635Z 12-22 22:43:12.706   553   654 D ActivityManager: freezing 2717 com.google.android.documentsui
+2026-12-22T22:44:51.1281343Z 12-22 22:43:13.787   553   634 W ActivityManager: stopServiceToken startId 183 is last, but have 4 remaining args
+2026-12-22T22:44:51.1282131Z 12-22 22:43:15.621   553   654 D ActivityManager: freezing 2893 com.google.android.onetimeinitializer
+2026-12-22T22:44:51.1282840Z 12-22 22:43:15.827   553   654 D ActivityManager: freezing 2697 com.android.imsserviceentitlement
+2026-12-22T22:44:51.1283519Z 12-22 22:43:15.870   553   654 D ActivityManager: freezing 1838 com.android.managedprovisioning
+2026-12-22T22:44:51.1284209Z 12-22 22:43:15.967   553   654 D ActivityManager: freezing 1414 com.android.providers.calendar
+2026-12-22T22:44:51.1284850Z 12-22 22:43:16.377   553   654 D ActivityManager: freezing 2913 com.android.camera2
+2026-12-22T22:44:51.1285480Z 12-22 22:43:17.938   553   654 D ActivityManager: freezing 3002 com.android.dynsystem:dynsystem
+2026-12-22T22:44:51.1286099Z 12-22 22:43:17.939   553   654 D ActivityManager: freezing 2955 com.android.dynsystem
+2026-12-22T22:44:51.1286727Z 12-22 22:43:17.942   553   654 D ActivityManager: freezing 1819 com.android.keychain
+2026-12-22T22:44:51.1287315Z 12-22 22:43:17.942   553   654 D ActivityManager: freezing 1892 com.android.localtransport
+2026-12-22T22:44:51.1287949Z 12-22 22:43:19.475   553   654 D ActivityManager: freezing 2594 com.google.android.packageinstaller
+2026-12-22T22:44:51.1288813Z 12-22 22:43:19.478   553   654 D ActivityManager: freezing 2025 com.google.android.partnersetup
+2026-12-22T22:44:51.1289806Z 12-22 22:43:19.478   553   654 D ActivityManager: freezing 3071 com.android.shell
+2026-12-22T22:44:51.1290430Z 12-22 22:43:19.938   553   654 D ActivityManager: freezing 3096 com.google.android.configupdater
+2026-12-22T22:44:51.1291092Z 12-22 22:43:20.153   553   654 D ActivityManager: freezing 3124 com.google.android.federatedcompute
+2026-12-22T22:44:51.1291748Z 12-22 22:43:20.409   553   654 D ActivityManager: freezing 2466 com.google.android.tts
+2026-12-22T22:44:51.1292534Z 12-22 22:43:20.738   553   654 D ActivityManager: freezing 3179 com.google.android.ondevicepersonalization.services
+2026-12-22T22:44:51.1293230Z 12-22 22:43:23.480   553   654 D ActivityManager: freezing 3110 com.google.android.rkpdapp
+2026-12-22T22:44:51.1293895Z 12-22 22:43:27.285   553   654 D ActivityManager: freezing 2361 com.google.android.apps.wallpaper
+2026-12-22T22:44:51.1294535Z 12-22 22:43:27.285   553   654 D ActivityManager: freezing 1750 android.process.media
+2026-12-22T22:44:51.1295144Z 12-22 22:43:27.286   553   654 D ActivityManager: freezing 1085 com.android.bluetooth
+2026-12-22T22:44:51.1295795Z 12-22 22:43:42.834   553   654 D ActivityManager: freezing 903 com.google.android.permissioncontroller
+2026-12-22T22:44:51.1296444Z 12-22 22:43:52.185   553   654 D ActivityManager: freezing 2045 com.google.android.as.oss
+2026-12-22T22:44:51.1297076Z 12-22 22:43:54.448   553   654 D ActivityManager: freezing 1346 com.google.android.apps.wellbeing
+2026-12-22T22:44:51.1297772Z 12-22 22:43:57.054   553   654 D ActivityManager: freezing 1556 com.google.android.googlequicksearchbox:search
+2026-12-22T22:44:51.1300132Z 12-22 22:43:57.055   553   654 D ActivityManager: freezing 3230 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+2026-12-22T22:44:51.1323187Z 12-22 22:44:02.508   553   553 I ActivityManager: updateOomAdj start time is before than pendingPid added, don't delete it
+2026-12-22T22:44:51.1329270Z 12-22 22:44:02.527   553   647 D ActivityManager: sync unfroze 1556 com.google.android.googlequicksearchbox:search for 6
+2026-12-22T22:44:51.1364346Z 12-22 22:44:02.537   553   647 D ActivityManager: sync unfroze 3230 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+2026-12-22T22:44:51.1365741Z 12-22 22:44:04.634   553  1014 I ActivityManager: Process com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 3230) has died: svc SVC 
+2026-12-22T22:44:51.1367208Z 12-22 22:44:04.635   553  1014 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0 in 1000ms for connection
+2026-12-22T22:44:51.1368116Z 12-22 22:44:12.543   553   654 D ActivityManager: freezing 1636 android.process.acore
+2026-12-22T22:44:51.1369446Z 12-22 22:44:12.544   553   654 D ActivityManager: freezing 3437 com.google.android.apps.messaging
+2026-12-22T22:44:51.1370232Z 12-22 22:44:12.544   553   654 D ActivityManager: freezing 3487 com.google.android.healthconnect.controller
+2026-12-22T22:44:51.1371099Z 12-22 22:44:12.544   553   654 D ActivityManager: freezing 3475 com.google.android.marvin.talkback
+2026-12-22T22:44:51.1371853Z 12-22 22:44:12.544   553   654 D ActivityManager: freezing 3448 com.google.android.apps.safetyhub
+2026-12-22T22:44:51.1372501Z 12-22 22:44:12.545   553   654 D ActivityManager: freezing 1578 com.google.android.cellbroadcastreceiver
+2026-12-22T22:44:51.1373149Z 12-22 22:44:12.545   553   654 D ActivityManager: freezing 2855 com.android.traceur
+2026-12-22T22:44:51.1373823Z 12-22 22:44:27.616   553   585 D ActivityManager: sync unfroze 2361 com.google.android.apps.wallpaper for 3
+2026-12-22T22:44:51.1374512Z 12-22 22:44:27.730   553  1887 D ActivityManager: sync unfroze 3110 com.google.android.rkpdapp for 6
+2026-12-22T22:44:51.1375208Z 12-22 22:44:37.719   553   654 D ActivityManager: freezing 2361 com.google.android.apps.wallpaper
+2026-12-22T22:44:51.1376161Z 12-22 22:44:37.770   553   654 D ActivityManager: freezing 3110 com.google.android.rkpdapp
+2026-12-22T22:44:51.1376750Z 12-22 22:44:41.208   553   654 D ActivityManager: freezing 1080 com.android.settings
+2026-12-22T22:44:51.1377369Z 12-22 22:44:41.209   553   654 D ActivityManager: freezing 3242 com.google.android.settings.intelligence
+2026-12-22T22:44:51.2532245Z FAILED: emulator-recorder.sh
+2026-12-22T22:45:31.4223765Z ok: first launch in airplane mode shows the globe
+2026-12-22T22:46:54.0670034Z altitude on the screen:  m, 10 s later  m
+2026-12-22T22:46:54.0730021Z FAILED: the altitude does not change
+2026-12-22T22:46:54.5617513Z 12-22 22:45:02.875  4399  4399 I AndroidRuntime: Using default boot image
+2026-12-22T22:46:54.5618769Z 12-22 22:45:02.875  4399  4399 I AndroidRuntime: Leaving lock profiling enabled
+2026-12-22T22:46:54.5620739Z 12-22 22:45:02.934  4399  4399 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+2026-12-22T22:46:54.5623125Z 12-22 22:45:02.958  4399  4399 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+2026-12-22T22:46:54.5625450Z 12-22 22:45:03.974  4399  4399 D AndroidRuntime: Shutting down VM
+2026-12-22T22:46:54.5626217Z 12-22 22:45:06.293  4424  4424 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+2026-12-22T22:46:54.5627240Z 12-22 22:45:06.297  4424  4424 I AndroidRuntime: Using default boot image
+2026-12-22T22:46:54.5627827Z 12-22 22:45:06.297  4424  4424 I AndroidRuntime: Leaving lock profiling enabled
+2026-12-22T22:46:54.5629799Z 12-22 22:45:06.354  4424  4424 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+2026-12-22T22:46:54.5651788Z 12-22 22:45:06.378  4424  4424 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+2026-12-22T22:46:54.5652810Z 12-22 22:45:07.397  4424  4424 D AndroidRuntime: Shutting down VM
+2026-12-22T22:46:54.5654958Z 12-22 22:45:09.354  4445  4445 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+2026-12-22T22:46:54.5655733Z 12-22 22:45:09.360  4445  4445 I AndroidRuntime: Using default boot image
+2026-12-22T22:46:54.5656530Z 12-22 22:45:09.360  4445  4445 I AndroidRuntime: Leaving lock profiling enabled
+2026-12-22T22:46:54.5659892Z 12-22 22:45:09.430  4445  4445 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+2026-12-22T22:46:54.5664251Z 12-22 22:45:09.465  4445  4445 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+2026-12-22T22:46:54.5665394Z 12-22 22:45:10.479  4445  4445 D AndroidRuntime: Shutting down VM
+2026-12-22T22:46:54.5666091Z 12-22 22:45:12.444  4460  4460 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+2026-12-22T22:46:54.5666879Z 12-22 22:45:12.449  4460  4460 I AndroidRuntime: Using default boot image
+2026-12-22T22:46:54.5668934Z 12-22 22:45:12.449  4460  4460 I AndroidRuntime: Leaving lock profiling enabled
+2026-12-22T22:46:54.5703152Z 12-22 22:45:12.521  4460  4460 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+2026-12-22T22:46:54.5719931Z 12-22 22:45:12.552  4460  4460 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+2026-12-22T22:46:54.5720839Z 12-22 22:45:14.436  4460  4460 D AndroidRuntime: Shutting down VM
+2026-12-22T22:46:54.5721526Z 12-22 22:45:30.987  4480  4480 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+2026-12-22T22:46:54.5722271Z 12-22 22:45:30.989  4480  4480 I AndroidRuntime: Using default boot image
+2026-12-22T22:46:54.5722969Z 12-22 22:45:30.990  4480  4480 I AndroidRuntime: Leaving lock profiling enabled
+2026-12-22T22:46:54.5725145Z 12-22 22:45:31.048  4480  4480 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+2026-12-22T22:46:54.5727564Z 12-22 22:45:31.072  4480  4480 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+2026-12-22T22:46:54.5728399Z 12-22 22:45:32.097  4480  4480 D AndroidRuntime: Shutting down VM
+2026-12-22T22:46:54.5729143Z 12-22 22:45:34.037  4501  4501 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+2026-12-22T22:46:54.5729866Z 12-22 22:45:34.040  4501  4501 I AndroidRuntime: Using default boot image
+2026-12-22T22:46:54.5731263Z 12-22 22:45:34.040  4501  4501 I AndroidRuntime: Leaving lock profiling enabled
+2026-12-22T22:46:54.5733169Z 12-22 22:45:34.099  4501  4501 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+2026-12-22T22:46:54.5735240Z 12-22 22:45:34.123  4501  4501 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+2026-12-22T22:46:54.5735957Z 12-22 22:45:35.144  4501  4501 D AndroidRuntime: Shutting down VM
+2026-12-22T22:46:54.5736581Z 12-22 22:45:36.034  4264  4369 I GpsBuddy: Recording started, mode plane, demo
+2026-12-22T22:46:54.5737302Z 12-22 22:45:37.094  4522  4522 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+2026-12-22T22:46:54.5737999Z 12-22 22:45:37.099  4522  4522 I AndroidRuntime: Using default boot image
+2026-12-22T22:46:54.5738825Z 12-22 22:45:37.100  4522  4522 I AndroidRuntime: Leaving lock profiling enabled
+2026-12-22T22:46:54.5740781Z 12-22 22:45:37.170  4522  4522 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+2026-12-22T22:46:54.5742766Z 12-22 22:45:37.202  4522  4522 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+2026-12-22T22:46:54.5743655Z 12-22 22:45:38.238  4522  4522 D AndroidRuntime: Shutting down VM
+2026-12-22T22:46:54.5744364Z 12-22 22:45:40.329  4539  4539 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+2026-12-22T22:46:54.5745064Z 12-22 22:45:40.334  4539  4539 I AndroidRuntime: Using default boot image
+2026-12-22T22:46:54.5745718Z 12-22 22:45:40.334  4539  4539 I AndroidRuntime: Leaving lock profiling enabled
+2026-12-22T22:46:54.5747801Z 12-22 22:45:40.409  4539  4539 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+2026-12-22T22:46:54.5751267Z 12-22 22:45:40.445  4539  4539 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+2026-12-22T22:46:54.5752020Z 12-22 22:46:07.702  4539  4539 D AndroidRuntime: Shutting down VM
+2026-12-22T22:46:54.5752696Z 12-22 22:46:39.257  4567  4567 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+2026-12-22T22:46:54.5753440Z 12-22 22:46:39.261  4567  4567 I AndroidRuntime: Using default boot image
+2026-12-22T22:46:54.5754054Z 12-22 22:46:39.261  4567  4567 I AndroidRuntime: Leaving lock profiling enabled
+2026-12-22T22:46:54.5756075Z 12-22 22:46:39.332  4567  4567 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+2026-12-22T22:46:54.5758340Z 12-22 22:46:39.363  4567  4567 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+2026-12-22T22:46:54.5759138Z 12-22 22:46:40.381  4567  4567 D AndroidRuntime: Shutting down VM
+2026-12-22T22:46:54.5759894Z 12-22 22:46:51.335  4583  4583 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+2026-12-22T22:46:54.5760597Z 12-22 22:46:51.340  4583  4583 I AndroidRuntime: Using default boot image
+2026-12-22T22:46:54.5761208Z 12-22 22:46:51.340  4583  4583 I AndroidRuntime: Leaving lock profiling enabled
+2026-12-22T22:46:54.5763187Z 12-22 22:46:51.419  4583  4583 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+2026-12-22T22:46:54.5765153Z 12-22 22:46:51.490  4583  4583 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+2026-12-22T22:46:54.5765878Z 12-22 22:46:52.528  4583  4583 D AndroidRuntime: Shutting down VM
+2026-12-22T22:46:54.5766437Z FAILED: emulator-app.sh
+2026-12-22T22:46:54.5786278Z ##[error]The process '/usr/bin/sh' failed with exit code 1
+2026-12-22T22:46:54.5793817Z ##[group]Terminate Emulator
+2026-12-22T22:46:54.5794595Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 emu kill
+2026-12-22T22:46:54.5795222Z OK: killing emulator, bye bye
+2026-12-22T22:46:54.5795641Z OK
+2026-12-22T22:46:54.5796368Z ##[endgroup]
+2026-12-22T22:46:54.5797391Z INFO         | Wait for emulator (pid 2447) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+2026-12-22T22:46:54.5798514Z 
+2026-12-22T22:46:54.6027992Z USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
+2026-12-22T22:46:54.6030352Z INFO         | Saving snapshot 'default_boot' took 1 ms
+2026-12-22T22:46:55.3248960Z WARNING      | Emulator client has not yet been configured.. Call configure me first!
+2026-12-22T22:46:55.3358564Z INFO         | removeAll
+2026-12-22T22:46:55.3817916Z WARNING      | Netsim Wifi dns:///localhost:32937 is gone due to Stream removed (CANCELLED)
+2026-12-22T22:46:56.4112488Z ##[group]Run actions/upload-artifact@v7
+2026-12-22T22:46:56.4112779Z with:
+2026-12-22T22:46:56.4112992Z   name: emulator
+2026-12-22T22:46:56.4113255Z   path: emulator-output
+2026-12-22T22:46:56.4113483Z   if-no-files-found: ignore
+2026-12-22T22:46:56.4113764Z   retention-days: 7
+2026-12-22T22:46:56.4113995Z   compression-level: 6
+2026-12-22T22:46:56.4114258Z   overwrite: false
+2026-12-22T22:46:56.4114480Z   include-hidden-files: false
+2026-12-22T22:46:56.4114710Z   archive: true
+2026-12-22T22:46:56.4114950Z env:
+2026-12-22T22:46:56.4115166Z   APP_VERSION: 1.0.16
+2026-12-22T22:46:56.4115450Z   ANDROID_AVD_HOME: /home/runner/.android/avd
+2026-12-22T22:46:56.4115714Z ##[endgroup]
+2026-12-22T22:46:56.5291085Z With the provided path, there will be 15 files uploaded
+2026-12-22T22:46:56.5294186Z Artifact name is valid!
+2026-12-22T22:46:56.5294746Z Root directory input is valid!
+2026-12-22T22:46:56.9245862Z Uploading artifact: emulator.zip
+2026-12-22T22:46:56.9276739Z Beginning upload of artifact content to blob storage

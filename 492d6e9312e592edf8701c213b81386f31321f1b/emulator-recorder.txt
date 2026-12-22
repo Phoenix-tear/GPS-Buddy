@@ -1,0 +1,4 @@
+ok: app open (3 -> 11 points in 16 s)
+ok: screen off (15 -> 35 points in 40 s)
+ok: web view killed (39 -> 49 points in 20 s)
+FAILED: swiping the app away did not remove it
