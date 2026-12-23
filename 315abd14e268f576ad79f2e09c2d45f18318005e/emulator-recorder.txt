@@ -1,0 +1,12 @@
+ok: app open (4 -> 12 points in 16 s)
+ok: screen off (16 -> 36 points in 40 s)
+ok: web view killed (39 -> 49 points in 20 s)
+the touch gesture did not work on this emulator, removing task 8 with Android's own command
+ok: swiped away (61 -> 76 points in 30 s)
+ok: process 2790 killed at 76 points
+ok: Android restarted the recording by itself (76 -> 111 points)
+ok: continued after the kill (116 -> 126 points in 20 s)
+events: service_restart service_restart 
+ok: stopped, saved, and the wake lock is released
+stats: {"distanceM":8313.239860944817,"durationMs":260076,"movingMs":260076,"maxAltM":200.7604289559757,"minAltM":200.67367843253209,"maxSpeedMps":20.577760696411133,"avgSpeedMps":31.964655950356114,"coveragePct":100,"points":126}
+PASSED: recorder tests
