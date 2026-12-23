@@ -65,7 +65,7 @@ None known. Things that need a real phone are in PHONE_TESTS.md.
   - [x] Design round 1 (wide fonts, small and sideways screens, colours of the credits)
   - [x] Design round 2 (every screen in light, dark and cabin: camera dimmed, 48 px buttons, mode buttons in two rows on narrow phones, new maps appear at once)
 - [ ] 9. Tests (section N), separate review, fixes
-  - [x] Browser test suite with 16 parts and the 14-hour flight
+  - [x] Browser test suite with 17 parts and the 14-hour flight
   - [x] 14-hour flight (browser: long-flight.mjs, Kotlin: aFlightOf14HoursStaysHealthy)
   - [x] Separate review and fixes (REVIEW-1.md)
   - [ ] Emulator tests of the whole app

@@ -146,6 +146,29 @@ await runParts({
     await a.done();
   },
 
+  // On a slow phone the positions of a demo arrive late. That is not a lost GPS signal.
+  async slowphone(browser) {
+    const a = await openApp(browser);
+    await a.page.evaluate(() => { window.mockRecorder.feedDelayMs = 1400; });
+    await a.button('Try it with a demo journey').click();
+    await a.button(/Delhi to Leh/, false).click();
+    await a.page.getByText('DEMO', { exact: true }).waitFor();
+    await a.page.getByRole('radio', { name: '10x', exact: true }).click();
+    await a.page.waitForFunction(() => window.live.get().altitude !== null);
+    const seen = await a.page.evaluate(async () => {
+      const kinds = [];
+      for (let i = 0; i < 60; i++) {
+        await new Promise((r) => setTimeout(r, 200));
+        const l = window.live.get();
+        kinds.push(l.altitude === null ? 'none' : l.position.kind);
+      }
+      return { kinds: [...new Set(kinds)], second: window.session.player.second };
+    });
+    assert.ok(seen.second < 900, 'still before the first planned gap');
+    assert.deepEqual(seen.kinds, ['live'], 'always live values');
+    await a.done();
+  },
+
   // Delhi to Leh from start to finish, through the buttons.
   async flight(browser) {
     const a = await openApp(browser);

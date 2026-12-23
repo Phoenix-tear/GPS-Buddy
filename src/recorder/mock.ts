@@ -40,6 +40,8 @@ export class MockRecorder implements Recorder {
   backupToImport: Blob | null = null;
   freeBytes = 24e9;
   /** Extra waiting time per tile, so tests can watch a download. */
+  /** Tests: a slow phone that needs this long to store demo positions. */
+  feedDelayMs = 0;
   tileDelayMs = 0;
 
   constructor() {
@@ -151,6 +153,7 @@ export class MockRecorder implements Recorder {
     this.emit('fix', { journeyId: j.id, row });
   }
   async feedDemo({ fixes }: { fixes: RawFix[] }): Promise<void> {
+    if (this.feedDelayMs) await new Promise((r) => setTimeout(r, this.feedDelayMs));
     if (!this.open?.isDemo) throw new Error('No demo is running.');
     for (const f of fixes) this.accept(f);
   }

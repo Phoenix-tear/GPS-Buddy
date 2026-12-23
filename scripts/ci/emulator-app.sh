@@ -137,4 +137,6 @@ rm -rf "$out/backup" "$out/photos"
 adb shell cmd connectivity airplane-mode disable
 crash=$(adb logcat -d -b crash | grep -c "$app")
 [ "$crash" = 0 ] || fail "the app crashed"
+hung=$(adb logcat -d | grep -c "ANR in $app")
+[ "$hung" = 0 ] || fail "the app did not respond"
 say "PASSED: app tests in airplane mode"

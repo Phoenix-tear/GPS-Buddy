@@ -11,6 +11,8 @@ export class DemoPlayer {
   second = 0;
   private readonly sim: GpsSimulator;
   private exact = 0;
+  /** Up to here the recorder has everything. On a slow phone that is later than "exact", and it is not a lost GPS signal. */
+  private stored = 0;
   private timer = 0;
   private busy = false;
   private last = performance.now();
@@ -32,7 +34,7 @@ export class DemoPlayer {
 
   /** Time in the simulated world, on the clock of the positions. */
   get mono(): number {
-    return this.start.mono + this.exact * 1000;
+    return this.start.mono + this.stored * 1000;
   }
   get seconds(): number {
     return this.sim.track.seconds;
@@ -57,6 +59,7 @@ export class DemoPlayer {
         if (f) fixes.push(f);
       }
       if (fixes.length > 0) await recorder.feedDemo({ fixes });
+      this.stored = this.exact;
       if (this.exact >= this.seconds) {
         this.end();
         this.onEnd();
@@ -79,6 +82,7 @@ export class DemoPlayer {
       await recorder.feedDemo({ fixes });
     }
     this.exact = until;
+    this.stored = until;
   }
 
   end(): void {
