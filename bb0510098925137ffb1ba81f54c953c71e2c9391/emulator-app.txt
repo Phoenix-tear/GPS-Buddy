@@ -1,0 +1,22 @@
+ok: first launch in airplane mode shows the globe
+altitude on the screen: 5225 m, 10 s later 5932 m
+ok: demo flight runs in airplane mode
+demo photo, clean: 1392x1856, no place in the file, time 2026:12:23 08:08:04
+demo photo, stamped: 1392x1856, no place in the file, time 2026:12:23 08:08:04
+ok: stamped and clean photo in the gallery, and the demo left no false place in them
+ok: demo journey saved and opened
+ok: Android's back button closes the page
+real journey, altitude on the screen: 201 m
+real photo, clean: 1392x1856, altitude 201 m, speed 74 K, time 2026:12:23 08:09:51, right place: True
+real photo, stamped: 1392x1856, altitude 201 m, speed 74 K, time 2026:12:23 08:09:51, right place: True
+ok: photo of a real journey with place, altitude and speed in its EXIF data
+    69024  2026-12-23 08:10   journeys/eb7eb40e-9f94-4acf-8684-b4d6b15bb95d.json
+    87530  2026-12-23 08:10   photos/f9dac0e5-458d-4baf-8c09-a65dbc638f61.jpg
+    39957  2026-12-23 08:10   photos/f9dac0e5-458d-4baf-8c09-a65dbc638f61-clean.jpg
+     3871  2026-12-23 08:10   journeys/7a9298c8-4ff9-455c-9d69-12cdeee0bf2a.json
+    82661  2026-12-23 08:10   photos/f4b6f3c4-57d9-4f21-9fc2-cfb09057024a.jpg
+    41095  2026-12-23 08:10   photos/f4b6f3c4-57d9-4f21-9fc2-cfb09057024a-clean.jpg
+---------                     -------
+   324539                     8 files
+No errors detected in compressed data of emulator-output/backup/GPS-Buddy-backup-2026-12-23-0810.zip.
+PASSED: app tests in airplane mode
