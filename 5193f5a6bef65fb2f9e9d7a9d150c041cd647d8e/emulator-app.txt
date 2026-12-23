@@ -1,0 +1,2 @@
+ok: first launch in airplane mode shows the globe
+FAILED: "^10x$" could not be tapped
