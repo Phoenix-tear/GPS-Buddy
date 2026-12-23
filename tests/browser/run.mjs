@@ -425,6 +425,8 @@ await runParts({
     await a.page.getByRole('radio', { name: '1x', exact: true }).click();
     await a.skipTo(1800);
     await a.button('Photo').click();
+    // Without its own start picture, Android shows a huge grey play symbol until the camera is ready.
+    assert.match(await a.page.locator('.camera video').getAttribute('poster'), /^data:image/);
     const names = { Minimal: 'minimal', Cockpit: 'cockpit', 'Boarding pass': 'boarding' };
     for (const [label, file] of Object.entries(names)) {
       await a.page.getByRole('radio', { name: label }).click();

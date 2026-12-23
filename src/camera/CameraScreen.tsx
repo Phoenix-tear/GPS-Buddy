@@ -156,7 +156,7 @@ export function CameraScreen() {
     <main className="camera" aria-label="Camera">
       <div className="camera-top"><IconButton icon="close" label="Close the camera" onClick={close} /><IconButton icon="settings" label="What the stamp shows" onClick={() => setOptions(true)} /></div>
       <div className="camera-view">
-        <video ref={video} playsInline muted className={back ? '' : 'mirror'} />
+        <video poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" ref={video} playsInline muted className={back ? '' : 'mirror'} />
         {!trouble && <canvas ref={overlay} aria-label="Stamp preview" />}
         {trouble && (
           <div className="camera-trouble">
