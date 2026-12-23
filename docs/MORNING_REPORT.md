@@ -1,6 +1,6 @@
 # Good morning!
 
-**Download:** https://github.com/Phoenix-tear/GPS-Buddy/releases/latest/download/GPS-Buddy.apk (version 1.0.20, signed with your key)
+**Download:** https://github.com/Phoenix-tear/GPS-Buddy/releases/latest/download/GPS-Buddy.apk (version 1.0.21, signed with your key)
 
 ## Finished
 

@@ -8,7 +8,8 @@ const page = pages.find((p) => p.type === 'page' && /localhost|127\.0\.0\.1/.tes
 if (!page) throw new Error('the page of the app was not found');
 const ws = new WebSocket(`ws://127.0.0.1:${port}/devtools/page/${page.id}`);
 await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = () => no(new Error('no connection to the page')); });
-setTimeout(() => { console.error('no answer from the page'); process.exit(3); }, 20_000).unref();
+// The emulator draws 3D in software. One answer can take many seconds.
+setTimeout(() => { console.error('no answer from the page'); process.exit(3); }, 90_000).unref();
 let id = 0;
 const open = new Map();
 ws.onmessage = (m) => { const d = JSON.parse(m.data); open.get(d.id)?.(d); };
@@ -54,8 +55,11 @@ if (action === 'tap' && result.value) {
   const [x, y] = result.value.split(' ').map(Number);
   await send('Runtime.evaluate', { expression: "window.clicked = false; document.addEventListener('click', () => { window.clicked = true; }, { capture: true, once: true })" });
   const clicked = async () => {
-    await new Promise((r) => setTimeout(r, 500));
-    return (await send('Runtime.evaluate', { expression: 'window.clicked', returnByValue: true })).result.value;
+    for (let i = 0; i < 20; i++) {
+      await new Promise((r) => setTimeout(r, 300));
+      if ((await send('Runtime.evaluate', { expression: 'window.clicked', returnByValue: true })).result.value) return true;
+    }
+    return false;
   };
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });

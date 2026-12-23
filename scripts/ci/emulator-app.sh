@@ -15,7 +15,7 @@ connect() {
   local pid; pid=$(adb shell pidof $app | tr -d '\r')
   adb forward tcp:9333 "localabstract:webview_devtools_remote_$pid" > /dev/null
 }
-web() { timeout 30 node scripts/ci/webview.mjs 9333 "$@" 2>> "$out/app-web.txt"; }
+web() { timeout 100 node scripts/ci/webview.mjs 9333 "$@" 2>> "$out/app-web.txt"; }
 find_text() {
   for _ in $(seq 1 "${2:-15}"); do
     connect; web find "$1" && return 0
