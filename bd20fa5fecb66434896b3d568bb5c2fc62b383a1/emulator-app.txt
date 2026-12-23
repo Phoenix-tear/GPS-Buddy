@@ -1,0 +1,3 @@
+ok: first launch in airplane mode shows the globe
+altitude on the screen:  m, 10 s later  m
+FAILED: the altitude does not change
